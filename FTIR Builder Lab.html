@@ -1,0 +1,3285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CHE320 Lab Module 2: FTIR Spectroscopy & Michelson Interferometry</title>
+  <style>
+    :root {
+      --bg-app: #f4f4f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fafaf7;
+      --bg-amber: #fef3c7;
+      --bg-emerald: #d1fae5;
+      --bg-indigo: #e0e7ff;
+      --bg-rose: #ffe4e6;
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --border: #111827;
+      --shadow-sm: 2px 2px 0px #111827;
+      --shadow-md: 4px 4px 0px #111827;
+      --shadow-lg: 6px 6px 0px #111827;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-sketch: "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* TOP TOOLBAR */
+    .topbar {
+      padding: max(0.35rem, env(safe-area-inset-top)) 0.65rem 0.4rem 0.65rem;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 0.45rem;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+    .topbar::-webkit-scrollbar { display: none; }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: var(--font-sketch);
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .app-subtitle {
+      margin: 1px 0 0 0;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.38rem;
+      flex-shrink: 0;
+      padding-right: 0.3rem;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.38rem 0.6rem;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28rem;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--border); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-amber { background: var(--bg-amber); }
+    .btn-amber:hover:not(:disabled) { background: #fde68a; }
+    .btn-emerald { background: #6ee7b7; }
+    .btn-emerald:hover:not(:disabled) { background: #34d399; }
+    .btn-indigo { background: var(--bg-indigo); }
+    .btn-indigo:hover:not(:disabled) { background: #c7d2fe; }
+    .btn-rose { background: var(--bg-rose); color: #881337; }
+    .btn-rose:hover:not(:disabled) { background: #fecdd3; }
+    .btn-muted { background: #f3f4f6; }
+
+    .btn-power { background: #e5e7eb; padding: 0.38rem 0.7rem; }
+    .btn-power.is-on { background: #34d399; color: #064e3b; }
+    .power-led {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #6b7280; border: 1.5px solid var(--border);
+      display: inline-block; flex-shrink: 0;
+    }
+    .btn-power.is-on .power-led { background: #10b981; box-shadow: 0 0 6px #059669; }
+
+    /* GUIDED LAB STEPPER HEADER BAR */
+    .lab-stepper-bar {
+      background: #1e1b4b;
+      color: #ffffff;
+      border-bottom: 2px solid var(--border);
+      padding: 0.45rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+
+    .step-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .step-pills-row::-webkit-scrollbar { display: none; }
+
+    .step-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.08);
+      color: #c7d2fe;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .step-pill.active {
+      background: #fcd34d;
+      color: #111827;
+      border-color: #111827;
+    }
+    .step-pill.completed {
+      background: #10b981;
+      color: #064e3b;
+      border-color: #064e3b;
+    }
+    .step-pill.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .workspace-body {
+      position: relative;
+      flex: 1;
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* CENTER ASSEMBLED FTIR OPTICAL BENCH */
+    .canvas-viewport {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background-color: #fcfcf9;
+      background-image:
+        radial-gradient(#cbd5e1 1.1px, transparent 1.1px),
+        radial-gradient(#e2e8f0 1.1px, transparent 1.1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .canvas-world {
+      position: absolute;
+      top: 0; left: 0;
+      width: 1650px; height: 920px;
+      transform-origin: 0 0;
+    }
+
+    .wire-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .nodes-layer { position: absolute; inset: 0; }
+
+    .sketch-node {
+      position: absolute;
+      width: 174px;
+      background: #ffffff;
+      border: 2.2px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 3px 3px 0px #111827;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      z-index: 5;
+      transition: transform 0.1s ease, box-shadow 0.12s ease;
+    }
+    .sketch-node:hover { transform: translateY(-2px); }
+    .sketch-node.selected { box-shadow: 0 0 0 3px #f59e0b, 4px 4px 0px #111827; z-index: 8; }
+    .sketch-node.interactive-focus { border-color: #4338ca; background: #fafaff; }
+
+    .node-badge-pill {
+      position: absolute; top: -11px; right: 8px;
+      background: #4338ca; color: #ffffff;
+      font-size: 0.58rem; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px;
+      border: 1.5px solid #111827;
+      z-index: 12; white-space: nowrap; pointer-events: none;
+    }
+
+    .node-header {
+      padding: 5px 7px; border-bottom: 1.5px solid var(--border);
+      background: #fafaf7; border-radius: 10px 10px 0 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+    }
+
+    .node-title {
+      font-family: var(--font-sketch); font-size: 0.78rem; font-weight: 700;
+      line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+    }
+
+    .node-mini-btn {
+      width: 21px; height: 21px; border-radius: 5px;
+      border: 1px solid #9ca3af; background: #fff;
+      font-size: 0.68rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+    }
+    .node-mini-btn:hover { background: #fef3c7; border-color: #111827; }
+
+    .node-body {
+      position: relative; padding: 7px 14px; min-height: 82px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+
+    .node-sketch-box { width: 84px; height: 68px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .node-subtag {
+      font-size: 0.61rem; font-weight: 700; color: var(--ink-muted);
+      background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 4px;
+      padding: 1px 5px; margin-top: 3px; max-width: 148px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .node-action-pill {
+      margin-top: 5px;
+      width: 100%;
+      padding: 3px 6px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #1e1b4b;
+      background: #e0e7ff;
+      border: 1.5px solid #111827;
+      border-radius: 6px;
+      box-shadow: 1.5px 1.5px 0px #111827;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+    .node-action-pill:hover {
+      background: #fde68a;
+    }
+    .node-action-pill:active {
+      transform: translate(1px, 1px);
+      box-shadow: 0.5px 0.5px 0px #111827;
+    }
+
+    .ports-col { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-evenly; z-index: 10; pointer-events: none; }
+    .ports-col.left { left: -9px; }
+    .ports-col.right { right: -9px; }
+
+    @keyframes beamFlow { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+    .wire-energized { stroke-dasharray: 10 8; animation: beamFlow 0.75s linear infinite; }
+
+    .bench-legend-hud {
+      position: absolute; top: 0.65rem; left: 0.65rem;
+      background: rgba(255,255,255,0.95); border: 2px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.45rem 0.65rem;
+      box-shadow: var(--shadow-sm); z-index: 14;
+      display: flex; flex-direction: column; gap: 0.25rem;
+      max-width: 390px;
+    }
+
+    .zoom-controls {
+      position: absolute; bottom: 0.75rem; right: 0.75rem;
+      background: #fff; border: 2px solid var(--border);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+      display: flex; overflow: hidden; z-index: 15;
+    }
+    .zoom-btn {
+      border: none; border-right: 1px solid #d1d5db; background: #fff;
+      padding: 0.35rem 0.55rem; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .zoom-btn:last-child { border-right: none; background: var(--bg-amber); }
+
+    .diagnostic-banner {
+      position: absolute; bottom: 3.3rem; left: 50%; transform: translateX(-50%);
+      width: 92%; max-width: 520px; background: #fff;
+      border: 2px solid var(--border); border-radius: var(--radius-lg);
+      padding: 0.7rem 0.85rem; box-shadow: var(--shadow-md);
+      z-index: 22; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem;
+    }
+    .diag-badge {
+      font-size: 0.64rem; font-weight: 800; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 5px; border: 1.5px solid var(--border); flex-shrink: 0;
+    }
+
+    /* RIGHT GUIDED LAB WORKBOOK & INTERACTIVE FTIR DRAWER */
+    .lab-drawer {
+      width: 495px;
+      background: var(--bg-surface);
+      border-left: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 2px solid var(--border);
+      background: #f3f4f6;
+      flex-shrink: 0;
+    }
+
+    .drawer-tab {
+      padding: 0.5rem 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-align: center;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--ink-muted);
+      border-bottom: 3px solid transparent;
+    }
+    .drawer-tab.active {
+      background: #ffffff;
+      color: var(--ink);
+      border-bottom-color: #4338ca;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+    }
+
+    /* GUIDED LAB CARD & DECISION TRADE-OFF CARDS */
+    .stage-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .stage-kicker {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #4338ca;
+      letter-spacing: 0.04em;
+    }
+
+    .stage-heading {
+      margin: 0;
+      font-family: var(--font-sketch);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .stage-desc {
+      margin: 0;
+      font-size: 0.75rem;
+      line-height: 1.46;
+      color: #1f2937;
+    }
+
+    .choice-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .choice-card {
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.6rem;
+      background: #fafaf7;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: left;
+    }
+    .choice-card:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+    .choice-card.selected {
+      border-color: #111827;
+      background: #fef3c7;
+      box-shadow: 2px 2px 0px #111827;
+    }
+    .choice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 2px;
+      gap: 0.4rem;
+    }
+    .choice-tag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #111827;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .choice-rationale {
+      font-size: 0.69rem;
+      line-height: 1.38;
+      color: #374151;
+    }
+    .choice-pros-cons {
+      margin-top: 3px;
+      font-size: 0.65rem;
+      color: #1e1b4b;
+      font-weight: 600;
+    }
+
+    .checklist-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 0.52rem 0.62rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+      font-size: 0.72rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      line-height: 1.35;
+    }
+    .check-dot {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 1.5px solid #111827;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.62rem; font-weight: 900; flex-shrink: 0; margin-top: 1px;
+      background: #fff;
+    }
+    .check-dot.done { background: #34d399; color: #064e3b; }
+
+    .lab-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+    .lab-label {
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: #111827;
+    }
+    .lab-input, .lab-textarea, .lab-select {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      padding: 0.4rem 0.52rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+    }
+    .lab-textarea { resize: vertical; min-height: 54px; line-height: 1.38; }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.71rem;
+      font-family: var(--font-mono);
+    }
+    .data-table th, .data-table td {
+      border: 1.5px solid #111827;
+      padding: 0.3rem 0.4rem;
+      text-align: center;
+    }
+    .data-table th { background: #fef3c7; font-family: var(--font-sans); font-weight: 800; }
+
+    /* SIMULATOR CONTROLS */
+    .sim-box {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .control-row { display: flex; flex-direction: column; gap: 0.2rem; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.71rem; font-weight: 700; }
+    .control-select, .control-range { width: 100%; }
+    .control-select { padding: 0.35rem 0.5rem; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; background: #fff; }
+
+    .readout-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+    .digital-meter { background: #111827; color: #34d399; border: 2px solid var(--border); border-radius: var(--radius-md); padding: 0.45rem 0.55rem; font-family: var(--font-mono); }
+    .metric-meter { background: var(--bg-amber); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius-md); padding: 0.45rem 0.55rem; }
+
+    .plot-card { background: #fff; border: 2px solid var(--border); border-radius: var(--radius-md); padding: 0.5rem; box-shadow: var(--shadow-sm); }
+    .plot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.32rem; font-size: 0.71rem; font-weight: 700; }
+    .plot-svg-wrap { width: 100%; height: 215px; border: 1px solid #e5e7eb; border-radius: var(--radius-sm); background: #ffffff; overflow: hidden; }
+
+    .notes-card { background: #eef2ff; border: 1.5px solid #c7d2fe; border-radius: var(--radius-md); padding: 0.58rem; font-size: 0.72rem; line-height: 1.44; color: #1e1b4b; }
+    .warn-card { background: #ffe4e6; border: 1.5px solid #fda4af; border-radius: var(--radius-md); padding: 0.58rem; font-size: 0.72rem; line-height: 1.44; color: #881337; }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem; z-index: 60;
+    }
+    .modal-card {
+      background: #fff; border: 2.5px solid var(--border);
+      border-radius: var(--radius-lg); width: 100%; max-width: 540px;
+      max-height: 90dvh; display: flex; flex-direction: column;
+      box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .modal-header {
+      padding: 0.65rem 0.85rem; background: var(--bg-amber);
+      border-bottom: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .modal-title { margin: 0; font-family: var(--font-sketch); font-size: 1.15rem; font-weight: 700; }
+    .modal-body { padding: 0.9rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.8rem; }
+    .modal-footer { padding: 0.65rem 0.85rem; border-top: 2px solid var(--border); background: var(--bg-subtle); display: flex; justify-content: flex-end; gap: 0.5rem; }
+
+    .mobile-nav { display: none; }
+    .mobile-only { display: none; }
+    .desktop-only { display: inline-flex; }
+
+    @media (max-width: 920px) {
+      .desktop-only { display: none !important; }
+      .mobile-only { display: inline-flex; }
+      .lab-drawer {
+        position: fixed; inset: 0; width: 100vw !important; height: 100dvh; z-index: 45; border: none;
+      }
+      .zoom-controls { display: none; }
+      .mobile-nav {
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.3rem; background: var(--bg-surface); border-top: 2px solid var(--border);
+        padding: 0.45rem 0.45rem calc(max(0.45rem, env(safe-area-inset-bottom)) + 56px) 0.45rem;
+        z-index: 30; flex-shrink: 0;
+      }
+      .mobile-nav .btn { width: 100%; padding: 0.5rem 0.2rem; font-size: 0.68rem; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* ========================================================================
+       SINGLE-PAGE PRINT / PDF LAB REPORT SHEET (@media print)
+       ======================================================================== */
+    #printReportSheet { display: none; }
+
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0.42in;
+      }
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 9pt !important;
+      }
+      .app-shell, .modal-backdrop {
+        display: none !important;
+      }
+      #printReportSheet {
+        display: block !important;
+        width: 100%;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .letter-report-page {
+        width: 100%;
+        min-height: 10.1in;
+        max-height: 10.14in;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        border: 2px solid #111827 !important;
+        border-radius: 6px !important;
+        padding: 10px 12px !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid;
+      }
+      .pdf-header {
+        border-bottom: 2.5px solid #111827;
+        padding-bottom: 5px;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-shrink: 0;
+      }
+      .pdf-grid-2 {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 8px;
+        margin-bottom: 6px;
+        flex-shrink: 0;
+      }
+      .pdf-box {
+        border: 1.5px solid #111827;
+        border-radius: 6px;
+        padding: 6px 8px;
+        background: #ffffff;
+      }
+      .pdf-box-title {
+        font-size: 8pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #1e1b4b;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 2px;
+        margin-bottom: 4px;
+      }
+      .pdf-responses-stack {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .pdf-response-card {
+        flex: 1 1 0;
+        border: 1.5px solid #111827;
+        border-radius: 5px;
+        padding: 5px 8px;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+      }
+      .pdf-response-prompt {
+        font-size: 7.7pt;
+        font-weight: 800;
+        color: #1e1b4b;
+        margin-bottom: 3px;
+        border-bottom: 1px dashed #cbd5e1;
+        padding-bottom: 2px;
+      }
+      .pdf-response-body {
+        flex: 1 1 auto;
+        min-height: 46px;
+        font-size: 8pt;
+        line-height: 1.38;
+        color: #111827;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 15px,
+          #e5e7eb 15px,
+          #e5e7eb 16px
+        );
+        padding-top: 1px;
+        white-space: pre-wrap;
+      }
+      .pdf-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 7.8pt;
+      }
+      .pdf-table th, .pdf-table td {
+        border: 1px solid #111827;
+        padding: 2.5px 5px;
+        text-align: left;
+      }
+      .pdf-table th { background: #f3f4f6; font-weight: 700; }
+    }
+  </style>
+</head>
+<body>
+  <input id="fileLoadProgress" type="file" accept=".json,application/json" class="hidden" />
+  <div class="app-shell">
+    <!-- TOP TOOLBAR -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div>
+          <h1 class="app-title">CHE320 Lab Module 2: FTIR &amp; Michelson Interferometry</h1>
+          <p class="app-subtitle desktop-only">Assembled Optical Train, Wave Superposition, Sample Preparation &amp; FT Signal Processing</p>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btnSaveProgress" class="btn btn-emerald" title="Download Save File (.json) to Resume Later">💾 Save Progress</button>
+        <button id="btnLoadProgress" class="btn btn-indigo" title="Reload Previously Saved Progress (.json)">📂 Load Progress</button>
+        <button id="btnPortLegend" class="btn btn-amber" title="View Port Shapes & Signal Colors">Port Key</button>
+        <button id="btnFullscreen" class="btn btn-muted" title="Expand Full Screen">⛶ Full Screen</button>
+        <button id="btnPowerToggle" class="btn btn-power" title="Power On / Off FTIR Instrument">
+          <span class="power-led"></span>
+          <span id="powerLabel">POWER: OFF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 6-STAGE LAB PROGRESS STRIP -->
+    <div class="lab-stepper-bar">
+      <div class="step-pills-row" id="stepPillsRow"></div>
+      <div style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
+        <span id="studentHeaderTag" style="font-size:0.7rem;color:#fcd34d;font-weight:700;">Student: Not Entered</span>
+        <button id="btnOpenPdfReport" class="btn btn-emerald" style="padding:0.26rem 0.55rem;font-size:0.7rem;">📄 PDF Report</button>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace-body">
+      <!-- CENTER ASSEMBLED FTIR OPTICAL BENCH -->
+      <main id="canvasViewport" class="canvas-viewport">
+        <div class="bench-legend-hud">
+          <div style="font-size:0.72rem;font-weight:800;color:#1e1b4b;">🔬 Assembled Benchtop FTIR Optical Train</div>
+          <div style="font-size:0.66rem;color:#374151;line-height:1.35;">
+            Click <strong>Michelson Interferometer</strong> to explore wave interference, or click <strong>Sample Compartment</strong> to load KBr pellets &amp; salt plates.
+          </div>
+        </div>
+
+        <div id="canvasWorld" class="canvas-world">
+          <svg id="wireSvg" class="wire-svg">
+            <g id="wiresGroup"></g>
+          </svg>
+          <div id="nodesLayer" class="nodes-layer"></div>
+        </div>
+
+        <div id="diagnosticBanner" class="diagnostic-banner hidden">
+          <div style="display:flex;align-items:flex-start;gap:0.55rem;">
+            <span id="diagBadge" class="diag-badge">STATUS</span>
+            <div>
+              <div id="diagTitle" style="font-weight:800;font-size:0.8rem;"></div>
+              <div id="diagBody" style="font-size:0.73rem;color:#374151;margin-top:2px;line-height:1.4;"></div>
+            </div>
+          </div>
+          <button id="btnCloseDiagnostic" class="btn" style="padding:0.2rem 0.45rem;">✕</button>
+        </div>
+
+        <div class="zoom-controls">
+          <button id="btnZoomOut" class="zoom-btn" title="Zoom Out">&minus;</button>
+          <button id="btnZoomReset" class="zoom-btn" title="Reset Zoom">100%</button>
+          <button id="btnZoomIn" class="zoom-btn" title="Zoom In">+</button>
+          <button id="btnFitScreen" class="zoom-btn" title="Fit Optical Train to Screen">Fit</button>
+        </div>
+      </main>
+
+      <!-- RIGHT GUIDED MODULE + MICHELSON WAVE LAB + LIVE FTIR SPECTRUM -->
+      <aside id="labDrawer" class="lab-drawer">
+        <div class="drawer-tabs">
+          <button id="tabGuide" class="drawer-tab active">📋 Lab Steps (6)</button>
+          <button id="tabMichelson" class="drawer-tab">〰️ Michelson Waves</button>
+          <button id="tabSpectrum" class="drawer-tab">📈 Sample &amp; Spectrum</button>
+        </div>
+
+        <!-- TAB 1: STEP-BY-STEP LAB WORKBOOK -->
+        <div id="paneGuide" class="drawer-body"></div>
+
+        <!-- TAB 2: INTERACTIVE MICHELSON INTERFEROMETER WAVE LAB -->
+        <div id="paneMichelson" class="drawer-body hidden"></div>
+
+        <!-- TAB 3: SAMPLE PREPARATION & FTIR SPECTRUM -->
+        <div id="paneSpectrum" class="drawer-body hidden"></div>
+      </aside>
+    </div>
+
+    <!-- MOBILE NAV -->
+    <nav class="mobile-nav">
+      <button id="btnMobBench" class="btn btn-amber">Optical Bench</button>
+      <button id="btnMobGuide" class="btn btn-indigo">Lab Steps</button>
+      <button id="btnMobMichelson" class="btn">Michelson</button>
+      <button id="btnMobSpectrum" class="btn btn-emerald">Spectrum</button>
+      <button id="btnMobPdf" class="btn">📄 PDF</button>
+    </nav>
+  </div>
+
+  <!-- COMPONENT INSPECTOR MODAL -->
+  <div id="inspectorModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="inspCategory" style="font-size:0.62rem;font-weight:800;text-transform:uppercase;color:#92400e;display:block;">Subsystem</span>
+          <h3 id="inspTitle" class="modal-title">Component Name</h3>
+        </div>
+        <button id="btnCloseInspector" class="btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#fcfcf9;border:2px solid var(--border);border-radius:12px;padding:0.9rem;display:flex;justify-content:center;align-items:center;">
+          <div id="inspSvgBox" style="width:140px;height:110px;display:flex;align-items:center;justify-content:center;"></div>
+        </div>
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:#6b7280;margin-bottom:3px;">Physical Principle &amp; Instrumental Role</div>
+          <p id="inspDesc" style="margin:0;line-height:1.5;color:#1f2937;"></p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;">
+          <div style="background:#f9fafb;border:1.5px solid #d1d5db;border-radius:10px;padding:0.55rem;">
+            <div style="font-size:0.65rem;font-weight:800;text-transform:uppercase;color:#4b5563;margin-bottom:0.35rem;">Input Ports</div>
+            <div id="inspInputs" style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.74rem;"></div>
+          </div>
+          <div style="background:#f9fafb;border:1.5px solid #d1d5db;border-radius:10px;padding:0.55rem;">
+            <div style="font-size:0.65rem;font-weight:800;text-transform:uppercase;color:#4b5563;margin-bottom:0.35rem;">Output Ports</div>
+            <div id="inspOutputs" style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.74rem;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnInspJumpAction" class="btn btn-indigo hidden">Open Interactive Panel →</button>
+        <button id="btnInspCloseFooter" class="btn btn-emerald">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORT LEGEND MODAL -->
+  <div id="portLegendModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Port Shape &amp; Signal Color Key</h3>
+        <button id="btnCloseLegend" class="btn">✕</button>
+      </div>
+      <div id="portLegendContent" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- PDF REPORT PREVIEW & PRINT MODAL -->
+  <div id="pdfPreviewModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-header" style="background:var(--bg-emerald);">
+        <div>
+          <h3 class="modal-title">📄 Single-Page Lab Completion Report (PDF Export)</h3>
+          <span style="font-size:0.68rem;color:#065f46;">Review your Michelson interferometry findings, sample prep rationale &amp; spectrum data, then print/save PDF</span>
+        </div>
+        <button id="btnClosePdfModal" class="btn">✕</button>
+      </div>
+      <div class="modal-body" id="pdfModalPreviewBody" style="background:#f3f4f6;"></div>
+      <div class="modal-footer" style="flex-wrap:wrap;">
+        <button id="btnClosePdfFooter" class="btn btn-muted">Back to Lab</button>
+        <button id="btnDownloadReportHtml" class="btn btn-indigo">⬇️ Download Report File (.html)</button>
+        <button id="btnTriggerPrintPdf" class="btn btn-emerald">🖨️ Save / Print Single-Page PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDICATED SINGLE-PAGE PRINT CONTAINER (@media print) -->
+  <div id="printReportSheet"></div>
+
+  <!-- TOP-DOWN OVERHEAD MICHELSON WAVE ANIMATION MODAL -->
+  <div id="overheadWaveModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-header" style="background:var(--bg-indigo);">
+        <div>
+          <span style="font-size:0.62rem;font-weight:800;text-transform:uppercase;color:#3730a3;display:block;">Top-Down Optical Table View &bull; Propagating Wavefronts</span>
+          <h3 class="modal-title">🔭 Michelson Interferometer — Overhead Wave Animation</h3>
+        </div>
+        <button id="btnCloseOverheadModal" class="btn">✕</button>
+      </div>
+      <div class="modal-body" style="gap:0.6rem;">
+        <div style="background:#0f172a;border:2px solid #111827;border-radius:12px;padding:0.45rem;overflow:hidden;">
+          <canvas id="overheadWaveCanvas" style="width:100%;height:320px;display:block;border-radius:8px;background:#0f172a;"></canvas>
+        </div>
+
+        <div class="readout-grid-3">
+          <div class="digital-meter">
+            <span style="font-size:0.56rem;text-transform:uppercase;color:#9ca3af;display:block;">Mirror Shift &amp; OPD</span>
+            <span id="ovhOpdVal" style="font-size:0.8rem;font-weight:800;">x = 0.00 µm | δ = 0.00 µm</span>
+          </div>
+          <div class="metric-meter">
+            <span style="font-size:0.56rem;text-transform:uppercase;color:#4b5563;font-weight:700;display:block;">Interference Condition</span>
+            <span id="ovhPhaseState" style="font-size:0.78rem;font-weight:800;color:#065f46;">Constructive (δ = nλ)</span>
+          </div>
+          <div class="metric-meter" style="background:#e0e7ff;">
+            <span style="font-size:0.56rem;text-transform:uppercase;color:#3730a3;font-weight:700;display:block;">Detector Intensity I(δ)</span>
+            <span id="ovhIntensityVal" style="font-size:0.82rem;font-weight:800;">100.0% Max</span>
+          </div>
+        </div>
+
+        <div class="sim-box" style="gap:0.45rem;">
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button type="button" id="btnOvhPlayPause" class="btn btn-emerald" style="flex:1;">⏸ Pause Autoplay</button>
+            <button type="button" id="btnOvhConstructive" class="btn btn-amber" style="flex:1;">✨ Snap Constructive (δ = 0)</button>
+            <button type="button" id="btnOvhDestructive" class="btn btn-rose" style="flex:1;">🌑 Snap Destructive (δ = ½λ)</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.2fr 0.8fr 0.8fr;gap:0.45rem;align-items:end;">
+            <div class="control-row">
+              <div class="control-label">
+                <span>Manual Mirror Position (x)</span>
+                <span id="ovhMirrorLabel">0.00 µm</span>
+              </div>
+              <input id="ctrlOvhMirror" type="range" min="-12" max="12" step="0.05" value="0" class="control-range"/>
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>IR Wavenumber</span></div>
+              <select id="ctrlOvhCm1" class="control-select">
+                <option value="1000">1000 cm⁻¹ (λ = 10.0 µm)</option>
+                <option value="1715" selected>1715 cm⁻¹ (λ = 5.83 µm)</option>
+                <option value="3000">3000 cm⁻¹ (λ = 3.33 µm)</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Scan Speed</span></div>
+              <select id="ctrlOvhSpeed" class="control-select">
+                <option value="0.4">Slow (0.4×)</option>
+                <option value="1.0" selected>Normal (1.0×)</option>
+                <option value="2.0">Fast (2.0×)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCloseOverheadFooter" class="btn btn-emerald" style="width:100%;padding:0.5rem;">Close Overhead Wave Animation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       1. PORT & SIGNAL DEFINITIONS
+       ============================================================================ */
+    const PORT_SHAPES = {
+      EM:        { shape: 'square',   label: 'Square — EM Radiation (Split-Fill = Continuum • Solid = Monochromatic/Line)' },
+      ELEC:      { shape: 'cross',    label: 'Cross — Electronic Signal (Voltage / Interferogram)' },
+      NUM:       { shape: 'circle',   label: 'Circle — Numeric / Digital / Laser Fringe Clock' },
+      CHEM:      { shape: 'diamond',  label: 'Diamond — Chemical Sample / KBr Matrix' },
+      MECH:      { shape: 'star',     label: 'Star — Hydraulic Pellet Press / Mirror Drive' }
+    };
+
+    const SIGNAL_TYPES = {
+      IR_LIGHT:     { cat: 'EM',   color: '#7C3AED', splitColor: '#FACC15', name: 'Mid-IR Broadband Continuum (4000–400 cm⁻¹)' },
+      MOD_IR:       { cat: 'EM',   color: '#9333EA', splitColor: '#FDE047', name: 'Modulated IR Interferogram Beam I(δ)' },
+      LASER_LIGHT:  { cat: 'EM',   color: '#DC2626', splitColor: null,      name: '632.8 nm He-Ne Reference Laser (Connes Advantage)' },
+      VOLTAGE:      { cat: 'ELEC', color: '#FF00CC', name: 'Analog Detector Interferogram Voltage V(t)' },
+      FRINGE_CLK:   { cat: 'NUM',  color: '#0284C7', name: 'He-Ne Zero-Crossing Sampling Clock' },
+      DIGITAL_NUM:  { cat: 'NUM',  color: '#006633', name: 'Fourier-Transformed IR Spectrum I(ν̃)' },
+      CHEM_SAMPLE:  { cat: 'CHEM', color: '#0891B2', name: 'Prepared Sample (KBr Pellet / Salt Plate)' },
+      PRESSURE:     { cat: 'MECH', color: '#111827', name: '10-Ton Hydraulic Pellet Die Pressure' }
+    };
+
+    function renderPortGlyph(category, color, size = 16, splitColor = null) {
+      const s = size, half = s / 2;
+      if (category === 'EM') {
+        if (splitColor) {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 20 20">
+            <polygon points="3,3 17,3 3,17" fill="${color}"/>
+            <polygon points="17,3 17,17 3,17" fill="${splitColor}"/>
+            <line x1="3" y1="17" x2="17" y2="3" stroke="#111827" stroke-width="1.1"/>
+            <rect x="3" y="3" width="14" height="14" fill="none" stroke="#111827" stroke-width="1.8"/>
+          </svg>`;
+        }
+        return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="${color}" stroke="#111827" stroke-width="1.8"/></svg>`;
+      }
+      if (category === 'ELEC') return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><path d="M7,2 H13 V7 H18 V13 H13 V18 H7 V13 H2 V7 H7 Z" fill="${color}" stroke="#111827" stroke-width="1.5"/></svg>`;
+      if (category === 'NUM') return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="${color}" stroke="#111827" stroke-width="1.8"/></svg>`;
+      if (category === 'CHEM') return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><polygon points="10,2 18,10 10,18 2,10" fill="${color}" stroke="#111827" stroke-width="1.6"/></svg>`;
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 8.5 : 3.8;
+        const a = (Math.PI / 5) * i - Math.PI / 2;
+        pts.push(`${(half + r * Math.cos(a)).toFixed(1)},${(half + r * Math.sin(a)).toFixed(1)}`);
+      }
+      return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><polygon points="${pts.join(' ')}" fill="${color}" stroke="#111827" stroke-width="1.4"/></svg>`;
+    }
+
+    /* ============================================================================
+       2. ASSEMBLED BENCHTOP FTIR SKETCHES & SUBSYSTEM DEFINITIONS
+       ============================================================================ */
+    const SKETCHES = {
+      irGlobar: `<svg viewBox="0 0 84 68" width="100%" height="100%">
+        <rect x="18" y="12" width="13" height="44" rx="3" fill="#fee2e2" stroke="#111827" stroke-width="2.2"/>
+        <line x1="24.5" y1="8" x2="24.5" y2="12" stroke="#111827" stroke-width="2.4"/>
+        <line x1="24.5" y1="56" x2="24.5" y2="60" stroke="#111827" stroke-width="2.4"/>
+        <path d="M36,20 Q43,17 50,20 T64,20" fill="none" stroke="#dc2626" stroke-width="2"/>
+        <path d="M36,34 Q43,31 50,34 T64,34" fill="none" stroke="#dc2626" stroke-width="2"/>
+        <path d="M36,48 Q43,45 50,48 T64,48" fill="none" stroke="#dc2626" stroke-width="2"/>
+        <text x="54" y="62" text-anchor="middle" font-size="8" font-weight="800" fill="#991b1b">SiC 1500K</text>
+      </svg>`,
+      collimator: `<svg viewBox="0 0 84 68" width="100%" height="100%">
+        <path d="M46,10 Q60,34 46,58" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="12" y1="34" x2="48" y2="16" stroke="#9333ea" stroke-width="1.7" stroke-dasharray="3,2"/>
+        <line x1="12" y1="34" x2="52" y2="34" stroke="#9333ea" stroke-width="1.7" stroke-dasharray="3,2"/>
+        <line x1="12" y1="34" x2="48" y2="52" stroke="#9333ea" stroke-width="1.7" stroke-dasharray="3,2"/>
+        <line x1="48" y1="16" x2="74" y2="16" stroke="#7c3aed" stroke-width="2"/>
+        <line x1="52" y1="34" x2="74" y2="34" stroke="#7c3aed" stroke-width="2"/>
+        <line x1="48" y1="52" x2="74" y2="52" stroke="#7c3aed" stroke-width="2"/>
+      </svg>`,
+      michelson: (mirrorShiftPx = 0) => `<svg viewBox="0 0 84 68" width="100%" height="100%">
+        <rect x="27" y="6" width="30" height="6" rx="1" fill="#111827"/>
+        <text x="42" y="18" text-anchor="middle" font-size="6.5" font-weight="800" fill="#4b5563">FIXED M1</text>
+        <line x1="30" y1="46" x2="54" y2="22" stroke="#0284c7" stroke-width="3.2"/>
+        <line x1="8" y1="34" x2="42" y2="34" stroke="#7c3aed" stroke-width="2.2"/>
+        <line x1="42" y1="34" x2="42" y2="12" stroke="#7c3aed" stroke-width="2"/>
+        <line x1="42" y1="34" x2="${68 + mirrorShiftPx}" y2="34" stroke="#dc2626" stroke-width="2"/>
+        <line x1="42" y1="34" x2="42" y2="62" stroke="#9333ea" stroke-width="2.4"/>
+        <rect x="${68 + mirrorShiftPx}" y="21" width="6" height="26" rx="1" fill="#f59e0b" stroke="#111827" stroke-width="1.5"/>
+        <path d="M62,55 L76,55" stroke="#111827" stroke-width="1.6"/>
+        <polygon points="62,52 58,55 62,58" fill="#111827"/>
+        <polygon points="76,52 80,55 76,58" fill="#111827"/>
+      </svg>`,
+      heneLaser: `<svg viewBox="0 0 84 68" width="100%" height="100%">
+        <rect x="10" y="21" width="46" height="26" rx="4" fill="#fee2e2" stroke="#111827" stroke-width="2.2"/>
+        <rect x="56" y="28" width="6" height="12" fill="#111827"/>
+        <line x1="62" y1="34" x2="78" y2="34" stroke="#dc2626" stroke-width="3"/>
+        <text x="33" y="37" text-anchor="middle" font-size="8.5" font-weight="800" fill="#991b1b">He-Ne</text>
+        <text x="42" y="59" text-anchor="middle" font-size="7.5" font-weight="800" fill="#dc2626">632.8 nm</text>
+      </svg>`,
+      sampleHolder: (prepLabel = 'KBr Pellet') => `<svg viewBox="0 0 84 68" width="100%" height="100%">
+        <rect x="26" y="10" width="32" height="46" rx="3" fill="#f3f4f6" stroke="#111827" stroke-width="2.2"/>
+        <ellipse cx="42" cy="33" rx="11" ry="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+        <line x1="8" y1="33" x2="26" y2="33" stroke="#9333ea" stroke-width="2.2"/>
+        <line x1="58" y1="33" x2="76" y2="33" stroke="#9333ea" stroke-width="2.2"/>
+        <text x="42" y="64" text-anchor="middle" font-size="7.2" font-weight="800" fill="#111827">${prepLabel}</text>
+      </svg>`,
+      irDetector: (detTag = 'DTGS') => `<svg viewBox="0 0 84 68" width="100%" height="100%">
+        <path d="M22,14 L48,14 C58,14 64,23 64,34 C64,45 58,54 48,54 L22,54 Z" fill="#fef3c7" stroke="#111827" stroke-width="2.2"/>
+        <line x1="28" y1="20" x2="28" y2="48" stroke="#9333ea" stroke-width="2.5"/>
+        <text x="45" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="#111827">${detTag}</text>
+      </svg>`,
+      fftWorkstation: `<svg viewBox="0 0 84 68" width="100%" height="100%">
+        <rect x="12" y="10" width="60" height="44" rx="5" fill="#111827" stroke="#111827" stroke-width="2"/>
+        <polyline points="17,33 24,33 28,27 32,39 36,16 40,48 44,23 48,38 52,32 67,32" fill="none" stroke="#34d399" stroke-width="2"/>
+        <text x="42" y="63" text-anchor="middle" font-size="7.5" font-weight="800" fill="#111827">FFT: I(δ) → %T(ν̃)</text>
+      </svg>`
+    };
+
+    const ASSEMBLED_BENCH = [
+      {
+        uid: 'ir_source',
+        name: 'SiC Globar IR Source',
+        category: 'Broadband Mid-IR Emitter',
+        badge: '4000–400 cm⁻¹',
+        x: 50, y: 185,
+        desc: 'Electrically heated silicon carbide (SiC) rod operating at ~1500 K. Emits continuous polychromatic Mid-IR radiation (4000–400 cm⁻¹) across all vibrational frequencies simultaneously—enabling the multiplex (Fellgett) advantage of FTIR.',
+        inputs: [],
+        outputs: [{ id: 'ir_out', signal: 'IR_LIGHT', label: 'Broadband Mid-IR' }],
+        svg: () => SKETCHES.irGlobar
+      },
+      {
+        uid: 'collimator',
+        name: 'Parabolic Collimating Mirror',
+        category: 'Reflective IR Optics',
+        badge: 'Gold-Coated Off-Axis',
+        x: 265, y: 185,
+        desc: 'Front-surface gold-coated parabolic mirror that collimates divergent thermal IR radiation into a parallel beam entering the Michelson interferometer. Glass or quartz lenses cannot be used because SiO₂ absorbs strongly below 2500 cm⁻¹.',
+        inputs: [{ id: 'in', signal: 'IR_LIGHT', label: 'Divergent IR' }],
+        outputs: [{ id: 'out', signal: 'IR_LIGHT', label: 'Collimated IR' }],
+        svg: () => SKETCHES.collimator
+      },
+      {
+        uid: 'hene_laser',
+        name: 'He-Ne Reference Laser',
+        category: 'Internal Wavelength Standard',
+        badge: '632.8 nm (15,798 cm⁻¹)',
+        x: 265, y: 390,
+        desc: 'Co-linear 632.8 nm Helium-Neon laser passing through the same interferometer. Its sinusoidal interference fringes trigger ADC sampling at exact mirror intervals (Δx = λ_HeNe / 2), providing intrinsic wavenumber precision (Connes Advantage).',
+        inputs: [],
+        outputs: [{ id: 'laser_out', signal: 'LASER_LIGHT', label: '632.8 nm Fringe Clock' }],
+        svg: () => SKETCHES.heneLaser
+      },
+      {
+        uid: 'michelson',
+        name: 'Michelson Interferometer',
+        category: 'Core Optical Modulator',
+        badge: 'KBr/Ge Beamsplitter',
+        x: 495, y: 185,
+        focus: true,
+        interactiveTab: 'michelson',
+        desc: 'A 45° KBr/Ge beamsplitter divides the IR beam equally toward a Fixed Mirror and an air-bearing Moving Mirror translating by ±x. Recombination creates an Optical Path Difference δ = 2x, encoding every IR wavenumber ν̃ into a cosine modulation cos(2πν̃δ).',
+        inputs: [
+          { id: 'ir_in', signal: 'IR_LIGHT', label: 'Collimated IR' },
+          { id: 'laser_in', signal: 'LASER_LIGHT', label: 'He-Ne Reference' }
+        ],
+        outputs: [
+          { id: 'mod_ir', signal: 'MOD_IR', label: 'Interferogram Beam I(δ)' },
+          { id: 'clk', signal: 'FRINGE_CLK', label: 'Laser Zero-Crossings' }
+        ],
+        svg: () => {
+          const shift = Math.max(-5, Math.min(5, (simParams.mirrorPosUm / 25) * 5));
+          return SKETCHES.michelson(shift);
+        }
+      },
+      {
+        uid: 'sample_comp',
+        name: 'KBr Sample Compartment',
+        category: 'Transmission Sample Cell',
+        badge: 'Pellet / Salt Plates',
+        x: 725, y: 185,
+        focus: true,
+        interactiveTab: 'spectrum',
+        desc: 'Holds IR-transparent alkali halide optics (KBr, NaCl) which have no covalent bonds and transmit down to 400 cm⁻¹. Supports solid pressed KBr pellets (1–2 mg sample in 150 mg dry KBr pressed at 8–10 tons), drop-cast films on a KBr plate, or neat liquid capillary films sandwiched between two KBr plates.',
+        inputs: [{ id: 'in', signal: 'MOD_IR', label: 'Modulated IR In' }],
+        outputs: [{ id: 'out', signal: 'MOD_IR', label: 'Sample-Attenuated I(δ)' }],
+        svg: () => SKETCHES.sampleHolder(getPrepShortTag())
+      },
+      {
+        uid: 'detector',
+        name: 'Pyroelectric / MCT Detector',
+        category: 'Infrared Transducer',
+        badge: 'DTGS / LN₂-MCT',
+        x: 955, y: 185,
+        desc: 'Room-temperature DTGS (deuterated triglycine sulfate) pyroelectric detector or liquid-N₂ cooled MCT (mercury cadmium telluride) photoconductor. Measures total transmitted IR intensity across all frequencies simultaneously as mirror position x scans.',
+        inputs: [{ id: 'in', signal: 'MOD_IR', label: 'Transmitted IR' }],
+        outputs: [{ id: 'out', signal: 'VOLTAGE', label: 'Interferogram V(t)' }],
+        svg: () => SKETCHES.irDetector(simParams.detectorType.toUpperCase())
+      },
+      {
+        uid: 'fft_pc',
+        name: 'ADC & Fast Fourier Transform',
+        category: 'Signal Processor & Readout',
+        badge: 'I(δ) → %T / Abs',
+        x: 1185, y: 185,
+        interactiveTab: 'spectrum',
+        desc: 'Digitizes the time-domain interferogram V(δ) at He-Ne laser fringe triggers, averages N co-added scans (improving SNR by √N), applies apodization, and executes the Fast Fourier Transform (FFT) followed by ratioing against a background single-beam spectrum (T = I / I₀).',
+        inputs: [
+          { id: 'sig', signal: 'VOLTAGE', label: 'Raw Interferogram' },
+          { id: 'clk', signal: 'FRINGE_CLK', label: 'He-Ne Clock' }
+        ],
+        outputs: [],
+        svg: () => SKETCHES.fftWorkstation
+      }
+    ];
+
+    const BENCH_WIRES = [
+      { fromNode: 'ir_source', fromPort: 'ir_out', toNode: 'collimator', toPort: 'in' },
+      { fromNode: 'collimator', fromPort: 'out', toNode: 'michelson', toPort: 'ir_in' },
+      { fromNode: 'hene_laser', fromPort: 'laser_out', toNode: 'michelson', toPort: 'laser_in' },
+      { fromNode: 'michelson', fromPort: 'mod_ir', toNode: 'sample_comp', toPort: 'in' },
+      { fromNode: 'sample_comp', fromPort: 'out', toNode: 'detector', toPort: 'in' },
+      { fromNode: 'detector', fromPort: 'out', toNode: 'fft_pc', toPort: 'sig' },
+      { fromNode: 'michelson', fromPort: 'clk', toNode: 'fft_pc', toPort: 'clk' }
+    ];
+
+    const BENCH_NODE_MAP = Object.fromEntries(ASSEMBLED_BENCH.map(n => [n.uid, n]));
+
+    /* ============================================================================
+       3. COMPOUND LIBRARY & SAMPLE PREPARATION PHYSICS
+       ============================================================================ */
+    const SAMPLE_COMPOUNDS = {
+      polystyrene: {
+        id: 'polystyrene',
+        name: 'Polystyrene Calibration Film',
+        formula: '(C₈H₈)ₙ (Standard Reference)',
+        stateOfMatter: 'Polymer Thin Film / Solid',
+        recommendedPrep: 'thin_film',
+        allowedPreps: ['thin_film', 'kbr_pellet'],
+        peaks: [
+          { cm1: 3060, width: 16, amp: 0.55, label: 'Aromatic =C–H str (3060 cm⁻¹)' },
+          { cm1: 3026, width: 14, amp: 0.72, label: 'Aromatic =C–H str (3026 cm⁻¹)' },
+          { cm1: 2924, width: 18, amp: 0.88, label: 'Aliphatic –CH₂– asym str (2924 cm⁻¹)' },
+          { cm1: 2850, width: 16, amp: 0.62, label: 'Aliphatic –CH₂– sym str (2850 cm⁻¹)' },
+          { cm1: 1601, width: 8,  amp: 0.68, label: 'Aromatic C=C ring str (1601 cm⁻¹)' },
+          { cm1: 1493, width: 9,  amp: 0.82, label: 'Aromatic C=C ring str (1493 cm⁻¹)' },
+          { cm1: 1452, width: 10, amp: 0.78, label: '–CH₂– bend (1452 cm⁻¹)' },
+          { cm1: 756,  width: 11, amp: 0.85, label: 'Monosubst. oop C–H (756 cm⁻¹)' },
+          { cm1: 698,  width: 10, amp: 0.94, label: 'Monosubst. ring puckering (698 cm⁻¹)' }
+        ],
+        summary: 'NIST/ASTM wavenumber calibration standard featuring sharp aromatic =C–H (>3000 cm⁻¹), aliphatic C–H (<3000 cm⁻¹), C=C ring stretches (1601, 1493 cm⁻¹), and monosubstituted benzene out-of-plane bends (756, 698 cm⁻¹).'
+      },
+      salicylic_acid: {
+        id: 'salicylic_acid',
+        name: 'Salicylic Acid (Crystalline Solid)',
+        formula: 'C₇H₆O₃ (o-Hydroxybenzoic Acid)',
+        stateOfMatter: 'Crystalline Solid (mp 159 °C)',
+        recommendedPrep: 'kbr_pellet',
+        allowedPreps: ['kbr_pellet', 'drop_cast'],
+        peaks: [
+          { cm1: 3235, width: 55, amp: 0.78, label: 'Phenolic O–H H-bonded (3235 cm⁻¹)' },
+          { cm1: 2860, width: 140, amp: 0.56, label: 'Carboxylic Acid broad O–H (3300–2500 cm⁻¹)' },
+          { cm1: 1658, width: 11, amp: 0.95, label: 'Conjugated/H-bonded C=O str (1658 cm⁻¹)' },
+          { cm1: 1612, width: 9,  amp: 0.66, label: 'Aromatic C=C str (1612 cm⁻¹)' },
+          { cm1: 1484, width: 10, amp: 0.62, label: 'Aromatic C=C str (1484 cm⁻¹)' },
+          { cm1: 1295, width: 14, amp: 0.74, label: 'Acid C–O str (1295 cm⁻¹)' },
+          { cm1: 1248, width: 12, amp: 0.70, label: 'Phenolic C–O str (1248 cm⁻¹)' },
+          { cm1: 759,  width: 10, amp: 0.84, label: 'ortho-Disubst. C–H oop (759 cm⁻¹)' }
+        ],
+        summary: 'Non-volatile crystalline solid best prepared as a pressed KBr pellet (~1.5 mg in 150 mg dry KBr). Displays broad carboxylic acid O–H (3300–2500 cm⁻¹), intramolecularly H-bonded C=O lowered to 1658 cm⁻¹, and ortho-disubstituted C–H bend at 759 cm⁻¹.'
+      },
+      acetophenone: {
+        id: 'acetophenone',
+        name: 'Acetophenone (Neat Liquid)',
+        formula: 'C₈H₈O (Methyl Phenyl Ketone)',
+        stateOfMatter: 'Neat Liquid (bp 202 °C)',
+        recommendedPrep: 'kbr_sandwich',
+        allowedPreps: ['kbr_sandwich', 'drop_cast'],
+        peaks: [
+          { cm1: 3062, width: 14, amp: 0.38, label: 'Aromatic =C–H str (3062 cm⁻¹)' },
+          { cm1: 3005, width: 12, amp: 0.28, label: 'Aromatic =C–H str (3005 cm⁻¹)' },
+          { cm1: 1685, width: 10, amp: 0.96, label: 'Conjugated Ketone C=O str (1685 cm⁻¹)' },
+          { cm1: 1599, width: 8,  amp: 0.64, label: 'Aromatic C=C str (1599 cm⁻¹)' },
+          { cm1: 1449, width: 9,  amp: 0.52, label: 'Aromatic C=C / CH₃ bend (1449 cm⁻¹)' },
+          { cm1: 1359, width: 9,  amp: 0.68, label: 'Methyl ketone –CH₃ sym bend (1359 cm⁻¹)' },
+          { cm1: 1266, width: 11, amp: 0.86, label: 'Ketone C–C(=O)–C str (1266 cm⁻¹)' },
+          { cm1: 760,  width: 10, amp: 0.74, label: 'Monosubst. C–H oop (760 cm⁻¹)' },
+          { cm1: 690,  width: 9,  amp: 0.79, label: 'Monosubst. ring bend (690 cm⁻¹)' }
+        ],
+        summary: 'High-boiling neat aromatic ketone (bp 202 °C) analyzed as a thin capillary film pressed between two KBr salt plates. Features an intense conjugated aryl ketone C=O band at 1685 cm⁻¹ and lacks any O–H stretch.'
+      },
+      isopropanol: {
+        id: 'isopropanol',
+        name: '2-Propanol / Isopropanol (Volatile Liquid)',
+        formula: 'C₃H₈O (Secondary Alcohol)',
+        stateOfMatter: 'Volatile Liquid (bp 82.5 °C)',
+        recommendedPrep: 'kbr_sandwich',
+        allowedPreps: ['kbr_sandwich', 'drop_cast'],
+        peaks: [
+          { cm1: 3345, width: 85, amp: 0.92, label: 'Broad H-bonded O–H str (3345 cm⁻¹)' },
+          { cm1: 2971, width: 15, amp: 0.84, label: 'Aliphatic –CH₃ asym str (2971 cm⁻¹)' },
+          { cm1: 2932, width: 14, amp: 0.58, label: 'Aliphatic C–H str (2932 cm⁻¹)' },
+          { cm1: 2882, width: 14, amp: 0.54, label: 'Aliphatic –CH₃ sym str (2882 cm⁻¹)' },
+          { cm1: 1467, width: 11, amp: 0.44, label: '–CH₃ asym bend (1467 cm⁻¹)' },
+          { cm1: 1379, width: 9,  amp: 0.58, label: 'Gem-dimethyl doublet (1379/1368 cm⁻¹)' },
+          { cm1: 1161, width: 12, amp: 0.66, label: 'Isopropyl skeletal C–C str (1161 cm⁻¹)' },
+          { cm1: 1129, width: 11, amp: 0.76, label: 'Secondary alcohol C–O str (1129 cm⁻¹)' },
+          { cm1: 952,  width: 11, amp: 0.62, label: 'C–C–O sym str (952 cm⁻¹)' }
+        ],
+        summary: 'Volatile secondary alcohol (bp 82.5 °C) requiring two sandwiched KBr plates to prevent evaporation during scan collection. Shows a very broad H-bonded O–H stretch at 3345 cm⁻¹, saturated sp³ C–H stretches below 3000 cm⁻¹, and strong C–O stretch at 1129 cm⁻¹.'
+      },
+      unknown_x: {
+        id: 'unknown_x',
+        name: 'Unknown Compound X (Neat Liquid)',
+        formula: 'C₉H₁₀O₂ (Identify Functional Groups!)',
+        stateOfMatter: 'Neat High-Boiling Liquid (bp 213 °C)',
+        recommendedPrep: 'kbr_sandwich',
+        allowedPreps: ['kbr_sandwich', 'drop_cast'],
+        peaks: [
+          { cm1: 3064, width: 14, amp: 0.34, label: 'Aromatic =C–H str (3064 cm⁻¹)' },
+          { cm1: 2982, width: 15, amp: 0.48, label: 'Aliphatic sp³ –CH₂/–CH₃ str (2982 cm⁻¹)' },
+          { cm1: 2938, width: 14, amp: 0.32, label: 'Aliphatic sp³ C–H str (2938 cm⁻¹)' },
+          { cm1: 1718, width: 10, amp: 0.96, label: 'Conjugated Ester C=O str (1718 cm⁻¹)' },
+          { cm1: 1602, width: 8,  amp: 0.42, label: 'Aromatic C=C ring str (1602 cm⁻¹)' },
+          { cm1: 1452, width: 9,  amp: 0.46, label: 'Aromatic C=C / CH₂ bend (1452 cm⁻¹)' },
+          { cm1: 1276, width: 13, amp: 0.92, label: 'Ester acyl C–O–C asym str (1276 cm⁻¹)' },
+          { cm1: 1109, width: 12, amp: 0.68, label: 'Ester alkoxy O–CH₂ str (1109 cm⁻¹)' },
+          { cm1: 711,  width: 10, amp: 0.84, label: 'Monosubst. aromatic oop bend (711 cm⁻¹)' }
+        ],
+        summary: 'Unknown neat liquid sample (Ethyl Benzoate). Key diagnostic features: no O–H band, aromatic =C–H (3064 cm⁻¹) + sp³ C–H (2982 cm⁻¹), strong conjugated ester C=O at 1718 cm⁻¹, two intense C–O stretches at 1276 & 1109 cm⁻¹, and monosubstituted ring bend at 711 cm⁻¹.'
+      }
+    };
+
+    const PREP_METHODS = {
+      kbr_pellet: {
+        id: 'kbr_pellet',
+        short: 'KBr Pellet',
+        name: 'Pressed KBr Pellet (10-Ton Hydraulic Die)',
+        desc: 'Grind 1–2 mg dry solid analyte with ~150 mg anhydrous KBr powder in an agate mortar and compress under 8–10 tons into a translucent 13 mm disc.'
+      },
+      drop_cast: {
+        id: 'drop_cast',
+        short: 'Drop-Cast KBr',
+        name: 'Drop-Cast Film on Single KBr Plate',
+        desc: 'Dissolve analyte in a volatile solvent (CH₂Cl₂ or acetone), place 1–2 drops on a polished KBr salt window, and allow the solvent to evaporate completely before inserting into the beam.'
+      },
+      kbr_sandwich: {
+        id: 'kbr_sandwich',
+        short: '2× KBr Plates',
+        name: 'Capillary Liquid Film Between Two KBr Plates',
+        desc: 'Place one drop of neat liquid onto a polished KBr plate and gently press a second KBr plate on top to form an ultra-thin (~10–25 µm) capillary film without trapping air bubbles.'
+      },
+      thin_film: {
+        id: 'thin_film',
+        short: 'Polymer Film',
+        name: 'Free-Standing Polymer Film Card',
+        desc: 'Mount pre-cast ~38 µm polymer film directly in the magnetic transmission slide holder.'
+      }
+    };
+
+    function getPrepShortTag() {
+      return PREP_METHODS[simParams.prepMethod]?.short || 'KBr Pellet';
+    }
+
+    function evaluateSamplePrepPhysics(compoundId, prepId) {
+      const comp = SAMPLE_COMPOUNDS[compoundId];
+      if (!comp) return { quality: 'good', scale: 1.0, baselineSlope: 0, msg: '' };
+
+      if (compoundId === 'polystyrene' && prepId === 'kbr_pellet') {
+        return {
+          quality: 'warn',
+          scale: 0.72,
+          baselineSlope: 0.24,
+          msg: 'Prep Warning: Grinding a tough polymer film into KBr powder produces poor dispersion and severe Christiansen light scattering (sloping baseline at high cm⁻¹). Mount Polystyrene as a free-standing Polymer Film card.'
+        };
+      }
+      if (compoundId === 'polystyrene' && (prepId === 'kbr_sandwich' || prepId === 'drop_cast')) {
+        return {
+          quality: 'warn',
+          scale: 0.85,
+          baselineSlope: 0.08,
+          msg: 'Note: Polystyrene is already a pre-cast calibration film—use the Polymer Film Card holder rather than salt plates.'
+        };
+      }
+      if (compoundId === 'salicylic_acid' && prepId === 'kbr_sandwich') {
+        return {
+          quality: 'error',
+          scale: 0.14,
+          baselineSlope: 0.42,
+          msg: 'Invalid Sample Prep: Salicylic Acid is a dry crystalline powder (mp 159 °C)! Sandwiching dry crystals between two KBr plates creates massive air gaps, intense IR scattering, and risks scratching/cracking the soft KBr windows. Use a Pressed KBr Pellet!'
+        };
+      }
+      if (compoundId === 'salicylic_acid' && prepId === 'thin_film') {
+        return {
+          quality: 'error',
+          scale: 0.1,
+          baselineSlope: 0.35,
+          msg: 'Invalid Sample Prep: Crystalline Salicylic Acid does not form a free-standing polymer sheet. Prepare a Pressed KBr Pellet.'
+        };
+      }
+      if (compoundId === 'salicylic_acid' && prepId === 'drop_cast') {
+        return {
+          quality: 'good',
+          scale: 0.88,
+          baselineSlope: 0.05,
+          msg: 'Acceptable Prep: Drop-casting Salicylic Acid from volatile acetone onto a single KBr plate leaves a thin microcrystalline film after solvent evaporation (though a Pressed KBr Pellet gives even better uniformity).'
+        };
+      }
+      if (compoundId === 'isopropanol' && prepId === 'drop_cast') {
+        return {
+          quality: 'error',
+          scale: 0.12,
+          baselineSlope: 0.02,
+          msg: 'Evaporation Loss! Isopropanol (bp 82.5 °C) evaporates rapidly from an open single KBr plate before the FTIR scan finishes, leaving almost no sample in the beam! Sandwich a drop between TWO KBr plates.'
+        };
+      }
+      if ((compoundId === 'acetophenone' || compoundId === 'isopropanol' || compoundId === 'unknown_x') && (prepId === 'kbr_pellet' || prepId === 'thin_film')) {
+        return {
+          quality: 'error',
+          scale: 0.08,
+          baselineSlope: 0.3,
+          msg: 'Invalid Sample Prep: Neat liquids cannot be pressed into a 10-ton KBr powder pellet or mounted as a solid film! Place 1 drop between two KBr salt plates.'
+        };
+      }
+      if ((compoundId === 'acetophenone' || compoundId === 'unknown_x') && prepId === 'drop_cast') {
+        return {
+          quality: 'good',
+          scale: 0.78,
+          baselineSlope: 0.03,
+          msg: 'Acceptable Prep: Because this aromatic liquid has a high boiling point (>200 °C), a thin drop-cast layer on one KBr plate persists during scanning, though sandwiching between two KBr plates gives a more uniform capillary pathlength.'
+        };
+      }
+      return {
+        quality: 'optimal',
+        scale: 1.0,
+        baselineSlope: 0.0,
+        msg: `Optimal Sample Prep: ${PREP_METHODS[prepId].name} matches ${comp.name} (${comp.stateOfMatter}) with clean IR transmission down to 400 cm⁻¹.`
+      };
+    }
+
+    /* ============================================================================
+       4. APPLICATION STATE & 6-STAGE LAB WORKBOOK
+       ============================================================================ */
+    const LAB_STAGES = [
+      { id: 0, short: '1. Optical Train', title: 'Stage 1: FTIR Architecture & Interferometry' },
+      { id: 1, short: '2. Wave Physics', title: 'Stage 2: Michelson Constructive & Destructive Waves' },
+      { id: 2, short: '3. Sample Prep', title: 'Stage 3: KBr Pellets vs. Salt Plates' },
+      { id: 3, short: '4. Resolution', title: 'Stage 4: Spectral Resolution & Mirror Travel' },
+      { id: 4, short: '5. Scans & SNR', title: 'Stage 5: Scan Averaging, Velocity & Collection Time' },
+      { id: 5, short: '6. Unknown X', title: 'Stage 6: Unknown X Structure Assignment & PDF' }
+    ];
+
+    const labData = {
+      studentName: '',
+      labSection: 'CHE320-01',
+      currentStage: 0,
+      completedStages: new Set(),
+
+      s1WhyInterferometer: '',
+      s2ConstructiveDestructive: '',
+      s3SamplePrepRationale: '',
+      s4ResolutionMirrorObs: '',
+      s5SnrTimeObs: '',
+      s6UnknownPeaks: '',
+      s6UnknownIdentity: ''
+    };
+
+    const simParams = {
+      // Michelson Interferometer Wave Lab controls
+      mirrorPosUm: 0.0,        // x in micrometers (-25 to +25 um), OPD delta = 2x
+      waveMode: 'mono',        // 'mono' or 'broadband'
+      monoCm1: 1715,           // single wavenumber for clear wave visualization
+      autoScanMirror: false,
+      mirrorScanDir: 1,
+
+      // FTIR Sample & Acquisition Parameters
+      compound: 'polystyrene',
+      prepMethod: 'thin_film',
+      resolutionCm1: 4,        // 0.5, 1, 2, 4, 8, 16 cm^-1
+      numScans: 16,            // total scans queued
+      scansToAverage: 16,      // scans co-added (N)
+      scanVelocityKHz: 20,     // He-Ne laser fringe frequency (10, 20, 40 kHz)
+      detectorType: 'dtgs',    // 'dtgs' or 'mct'
+      backgroundCollected: true,
+      displayMode: 'transmittance', // 'transmittance' (%T) or 'absorbance' (A)
+      cursorCm1: 1718
+    };
+
+    const state = {
+      selectedNodeUid: 'michelson',
+      zoom: 0.86,
+      panX: 12,
+      panY: 45,
+      isPoweredOn: true,
+      activeRightTab: 'guide',
+      lastSpectrumSvg: '',
+      lastInterferogramSvg: ''
+    };
+
+    let mirrorAnimTimer = null;
+    function syncMirrorAutoScanTimer() {
+      const shouldRun = state.isPoweredOn && simParams.autoScanMirror && state.activeRightTab === 'michelson';
+      if (shouldRun && !mirrorAnimTimer) {
+        mirrorAnimTimer = setInterval(() => {
+          if (!state.isPoweredOn || !simParams.autoScanMirror) { syncMirrorAutoScanTimer(); return; }
+          simParams.mirrorPosUm = +(simParams.mirrorPosUm + simParams.mirrorScanDir * 0.25).toFixed(2);
+          if (simParams.mirrorPosUm >= 18) { simParams.mirrorPosUm = 18; simParams.mirrorScanDir = -1; }
+          if (simParams.mirrorPosUm <= -18) { simParams.mirrorPosUm = -18; simParams.mirrorScanDir = 1; }
+          updateMirrorVisualsInPlace();
+        }, 75);
+      } else if (!shouldRun && mirrorAnimTimer) {
+        clearInterval(mirrorAnimTimer);
+        mirrorAnimTimer = null;
+      }
+    }
+
+    const el = {
+      canvasViewport: document.getElementById('canvasViewport'),
+      canvasWorld: document.getElementById('canvasWorld'),
+      wiresGroup: document.getElementById('wiresGroup'),
+      nodesLayer: document.getElementById('nodesLayer'),
+      diagnosticBanner: document.getElementById('diagnosticBanner'),
+      diagBadge: document.getElementById('diagBadge'),
+      diagTitle: document.getElementById('diagTitle'),
+      diagBody: document.getElementById('diagBody'),
+      labDrawer: document.getElementById('labDrawer'),
+      paneGuide: document.getElementById('paneGuide'),
+      paneMichelson: document.getElementById('paneMichelson'),
+      paneSpectrum: document.getElementById('paneSpectrum'),
+      tabGuide: document.getElementById('tabGuide'),
+      tabMichelson: document.getElementById('tabMichelson'),
+      tabSpectrum: document.getElementById('tabSpectrum'),
+      btnPowerToggle: document.getElementById('btnPowerToggle'),
+      powerLabel: document.getElementById('powerLabel'),
+      inspectorModal: document.getElementById('inspectorModal'),
+      portLegendModal: document.getElementById('portLegendModal'),
+      pdfPreviewModal: document.getElementById('pdfPreviewModal'),
+      stepPillsRow: document.getElementById('stepPillsRow'),
+      studentHeaderTag: document.getElementById('studentHeaderTag')
+    };
+
+    /* ============================================================================
+       5. RENDER ASSEMBLED OPTICAL BENCH
+       ============================================================================ */
+    function applyTransform() {
+      el.canvasWorld.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+      const zr = document.getElementById('btnZoomReset');
+      if (zr) zr.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function fitBenchToScreen() {
+      const vp = el.canvasViewport.getBoundingClientRect();
+      const bw = 1410, bh = 500;
+      state.zoom = Math.max(0.42, Math.min(1.05, Math.min((vp.width - 36) / bw, (vp.height - 60) / bh)));
+      state.panX = Math.max(10, Math.round((vp.width - bw * state.zoom) / 2));
+      state.panY = Math.max(48, Math.round((vp.height - bh * state.zoom) / 2) + 18);
+      applyTransform();
+    }
+
+    function getPortWorldCoords(node, side, portIndex, totalPorts) {
+      const nodeW = 174, headerH = 31, bodyH = 84;
+      const spacing = bodyH / (totalPorts + 1);
+      return { x: side === 'left' ? node.x : node.x + nodeW, y: node.y + headerH + spacing * (portIndex + 1) };
+    }
+
+    function renderBench() {
+      el.nodesLayer.innerHTML = ASSEMBLED_BENCH.map(node => {
+        const isSelected = state.selectedNodeUid === node.uid;
+        const inputsHtml = node.inputs.map(inp => {
+          const sig = SIGNAL_TYPES[inp.signal];
+          return `<div title="Input: ${inp.label} (${sig.name})">${renderPortGlyph(sig.cat, sig.color, 15, sig.splitColor || null)}</div>`;
+        }).join('');
+
+        const outputsHtml = node.outputs.map(out => {
+          const sig = SIGNAL_TYPES[out.signal];
+          return `<div title="Output: ${out.label} (${sig.name})">${renderPortGlyph(sig.cat, sig.color, 15, sig.splitColor || null)}</div>`;
+        }).join('');
+
+        let dynamicSub = node.badge;
+        if (node.uid === 'michelson') {
+          dynamicSub = `x = ${simParams.mirrorPosUm.toFixed(2)} µm | δ = ${(2 * simParams.mirrorPosUm).toFixed(2)} µm`;
+        } else if (node.uid === 'sample_comp') {
+          dynamicSub = `${SAMPLE_COMPOUNDS[simParams.compound].name.split(' ')[0]} • ${getPrepShortTag()}`;
+        } else if (node.uid === 'fft_pc') {
+          dynamicSub = `${simParams.resolutionCm1} cm⁻¹ • ${simParams.scansToAverage} Scans`;
+        }
+
+        const extraBtnHtml = node.uid === 'michelson'
+          ? `<button type="button" class="node-action-pill" data-action="wave-popup" title="Open Top-Down Animated Wavefront View">🔭 Wave Animation</button>`
+          : '';
+
+        return `
+          <div class="sketch-node ${isSelected ? 'selected' : ''} ${node.focus ? 'interactive-focus' : ''}" data-node-uid="${node.uid}" style="left:${node.x}px; top:${node.y}px;">
+            ${node.focus ? `<div class="node-badge-pill">⚡ Interactive</div>` : ''}
+            <div class="node-header">
+              <span class="node-title" title="${node.name}">${node.name}</span>
+              <button type="button" class="node-mini-btn" data-action="info" title="Inspect Physical Principle">ⓘ</button>
+            </div>
+            <div class="node-body">
+              <div class="ports-col left">${inputsHtml}</div>
+              <div class="node-sketch-box">${node.svg()}</div>
+              <div class="node-subtag">${dynamicSub}</div>
+              ${extraBtnHtml}
+              <div class="ports-col right">${outputsHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.wiresGroup.innerHTML = BENCH_WIRES.map(w => {
+        const fromNode = BENCH_NODE_MAP[w.fromNode];
+        const toNode = BENCH_NODE_MAP[w.toNode];
+        const fromIdx = Math.max(0, fromNode.outputs.findIndex(o => o.id === w.fromPort));
+        const toIdx = Math.max(0, toNode.inputs.findIndex(i => i.id === w.toPort));
+        const p1 = getPortWorldCoords(fromNode, 'right', fromIdx, fromNode.outputs.length);
+        const p2 = getPortWorldCoords(toNode, 'left', toIdx, toNode.inputs.length);
+        const outPortDef = fromNode.outputs[fromIdx];
+        const sig = SIGNAL_TYPES[outPortDef.signal];
+        const dx = Math.max(40, Math.abs(p2.x - p1.x) * 0.45);
+        const d = `M ${p1.x} ${p1.y} C ${p1.x + dx} ${p1.y}, ${p2.x - dx} ${p2.y}, ${p2.x} ${p2.y}`;
+        const splitOverlay = sig.splitColor
+          ? `<path d="${d}" fill="none" stroke="${sig.splitColor}" stroke-width="2.2" stroke-dasharray="7 7" stroke-linecap="round"/>`
+          : '';
+        const animOverlay = state.isPoweredOn
+          ? `<path class="wire-energized" d="${d}" fill="none" stroke="${sig.splitColor || sig.color}" stroke-width="3.6" stroke-linecap="round"/>`
+          : '';
+        return `
+          <g>
+            <path d="${d}" fill="none" stroke="${sig.color}" stroke-width="3.4" stroke-linecap="round" opacity="${state.isPoweredOn ? '0.5' : '0.95'}"/>
+            ${splitOverlay}
+            ${animOverlay}
+          </g>
+        `;
+      }).join('');
+
+      el.nodesLayer.querySelectorAll('.sketch-node').forEach(nodeEl => {
+        const nodeUid = nodeEl.dataset.nodeUid;
+        const nodeObj = BENCH_NODE_MAP[nodeUid];
+
+        nodeEl.querySelector('[data-action="info"]').addEventListener('click', e => {
+          e.stopPropagation();
+          openInspector(nodeUid);
+        });
+
+        const wavePopupBtn = nodeEl.querySelector('[data-action="wave-popup"]');
+        if (wavePopupBtn) {
+          wavePopupBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            state.selectedNodeUid = nodeUid;
+            renderBench();
+            openOverheadWaveModal();
+          });
+        }
+
+        nodeEl.addEventListener('click', e => {
+          if (e.target.closest('[data-action="info"]') || e.target.closest('[data-action="wave-popup"]')) return;
+          state.selectedNodeUid = nodeUid;
+          renderBench();
+          if (nodeObj.interactiveTab) {
+            switchRightTab(nodeObj.interactiveTab);
+          } else {
+            openInspector(nodeUid);
+          }
+        });
+      });
+    }
+
+    /* ============================================================================
+       6. MICHELSON INTERFEROMETER WAVE LAB (CONSTRUCTIVE / DESTRUCTIVE WAVES)
+       ============================================================================ */
+    function buildMichelsonWaveSvg() {
+      const W = 520, H = 225;
+      const xUm = simParams.mirrorPosUm;
+      const opdUm = 2 * xUm; // delta = 2x in micrometers
+      const cm1 = simParams.monoCm1;
+      const lambdaUm = 10000 / cm1; // e.g., 1600 cm^-1 -> 6.25 um, 1/2 lambda = 3.125 um -> x = 1.56 um
+      const phaseShiftRad = (2 * Math.PI * opdUm) / lambdaUm;
+
+      let fixedPts = [], movingPts = [], sumPts = [];
+      const N = 180;
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const px = 66 + u * (W - 84);
+        const baseAngle = u * 11 * Math.PI;
+
+        const y1 = Math.sin(baseAngle);
+        const y2 = Math.sin(baseAngle + phaseShiftRad);
+        const ySum = 0.5 * (y1 + y2);
+
+        fixedPts.push(`${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${(38 - y1 * 18).toFixed(1)}`);
+        movingPts.push(`${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${(92 - y2 * 18).toFixed(1)}`);
+        sumPts.push(`${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${(152 - ySum * 24).toFixed(1)}`);
+      }
+
+      const { conditionBanner } = getMichelsonPhysicsReadouts();
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
+          <line x1="66" y1="38" x2="${W - 18}" y2="38" stroke="#f1f5f9" stroke-width="1"/>
+          <line x1="66" y1="92" x2="${W - 18}" y2="92" stroke="#f1f5f9" stroke-width="1"/>
+          <line x1="12" y1="122" x2="${W - 18}" y2="122" stroke="#e2e8f0" stroke-width="1.2"/>
+          <line x1="66" y1="152" x2="${W - 18}" y2="152" stroke="#f1f5f9" stroke-width="1"/>
+
+          <text x="12" y="35" font-size="9.5" font-weight="800" fill="#0284c7">Arm 1</text>
+          <text x="12" y="46" font-size="8" font-weight="600" fill="#64748b">(Fixed)</text>
+          <path d="${fixedPts.join(' ')}" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+
+          <text x="12" y="89" font-size="9.5" font-weight="800" fill="#dc2626">Arm 2</text>
+          <text x="12" y="100" font-size="8" font-weight="600" fill="#64748b">(Moving)</text>
+          <path d="${movingPts.join(' ')}" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+
+          <text x="12" y="149" font-size="9.5" font-weight="800" fill="#7c3aed">Sum</text>
+          <text x="12" y="160" font-size="8" font-weight="600" fill="#4c1d95">E₁ + E₂</text>
+          <path d="${sumPts.join(' ')}" fill="none" stroke="#7c3aed" stroke-width="2.7"/>
+
+          <rect x="66" y="192" width="${W - 84}" height="22" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+          <text x="${66 + (W - 84) / 2}" y="206" text-anchor="middle" font-size="9.2" font-weight="800" fill="#059669">${conditionBanner}</text>
+        </svg>
+      `;
+    }
+
+    function buildInterferogramTraceSvg() {
+      const W = 520, H = 185, padL = 42, padR = 16, padT = 14, padB = 30;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const minOpd = -50, maxOpd = 50; // OPD delta from -50 um to +50 um (x from -25 to +25 um)
+      const mapX = opd => padL + ((opd - minOpd) / (maxOpd - minOpd)) * pw;
+      const mapY = y => padT + (1 - Math.max(0, Math.min(1, y))) * ph;
+
+      // Rich broadband FTIR centerburst wavepacket (polychromatic SiC Globar interferogram)
+      const freqs = [650, 820, 1020, 1180, 1360, 1510, 1680, 1740, 2150, 2860, 2960, 3060, 3380];
+      const evalBroadbandIgram = opdUm => {
+        let sum = 0;
+        freqs.forEach(f => {
+          const lam = 10000 / f;
+          sum += Math.cos((2 * Math.PI * opdUm) / lam);
+        });
+        const envelope = Math.exp(-Math.abs(opdUm) / 38);
+        return 0.45 + 0.48 * (sum / freqs.length) * (0.42 + 0.58 * envelope);
+      };
+
+      const pts = [];
+      for (let opd = minOpd; opd <= maxOpd; opd += 0.25) {
+        const yVal = evalBroadbandIgram(opd);
+        pts.push(`${pts.length === 0 ? 'M' : 'L'} ${mapX(opd).toFixed(1)} ${mapY(yVal).toFixed(1)}`);
+      }
+
+      const curOpd = 2 * simParams.mirrorPosUm;
+      const curPx = mapX(Math.max(minOpd, Math.min(maxOpd, curOpd)));
+      const curPy = mapY(evalBroadbandIgram(Math.max(minOpd, Math.min(maxOpd, curOpd))));
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+          <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="#ffffff" stroke="#111827" stroke-width="1.6"/>
+          <line x1="${mapX(0)}" y1="${padT}" x2="${mapX(0)}" y2="${padT + ph}" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <path d="${pts.join(' ')}" fill="none" stroke="#0d9488" stroke-width="2.1" stroke-linejoin="round"/>
+          <line x1="${curPx.toFixed(1)}" y1="${padT}" x2="${curPx.toFixed(1)}" y2="${padT + ph}" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3,2"/>
+          <circle cx="${curPx.toFixed(1)}" cy="${curPy.toFixed(1)}" r="4.8" fill="#dc2626" stroke="#111827" stroke-width="1.5"/>
+          <text x="${padL}" y="${H - 8}" text-anchor="start" font-size="9.5" font-weight="600" fill="#475569">-50 µm</text>
+          <text x="${mapX(0)}" y="${H - 8}" text-anchor="middle" font-size="9.8" font-weight="800" fill="#111827">ZPD (δ = 0)</text>
+          <text x="${padL + pw}" y="${H - 8}" text-anchor="end" font-size="9.5" font-weight="600" fill="#475569">+50 µm</text>
+          <text x="14" y="${padT + ph / 2}" text-anchor="middle" font-size="10" font-weight="800" fill="#111827" transform="rotate(-90 14 ${padT + ph / 2})">Detector I(δ)</text>
+        </svg>
+      `;
+    }
+
+    function getMichelsonPhysicsReadouts() {
+      const xUm = simParams.mirrorPosUm;
+      const opdUm = 2 * xUm;
+      const lambdaUm = 10000 / simParams.monoCm1;
+      const halfLambdaShiftX = +(lambdaUm / 4).toFixed(2);
+      const phaseRatio = Math.abs(opdUm / lambdaUm);
+      const frac = phaseRatio - Math.floor(phaseRatio);
+      const distToInteger = Math.min(frac, 1 - frac);
+      const distToHalf = Math.abs(frac - 0.5);
+      const heneFringes = Math.abs(opdUm) / 0.6328;
+
+      let conditionBanner = 'INTERMEDIATE SUPERPOSITION (Partial Phase Shift)';
+      if (Math.abs(opdUm) < 0.08) {
+        conditionBanner = 'ZERO PATH DIFFERENCE (ZPD: Constructive for ALL λ!)';
+      } else if (distToInteger < 0.07) {
+        conditionBanner = 'CONSTRUCTIVE INTERFERENCE (δ = nλ → Maximum Signal!)';
+      } else if (distToHalf < 0.07) {
+        conditionBanner = 'DESTRUCTIVE INTERFERENCE (δ = (n + ½)λ → Null Signal!)';
+      }
+      return { xUm, opdUm, lambdaUm, halfLambdaShiftX, heneFringes, conditionBanner };
+    }
+
+    function updateMirrorVisualsInPlace() {
+      const { xUm, opdUm, heneFringes } = getMichelsonPhysicsReadouts();
+      const sliderEl = document.getElementById('ctrlMirrorX');
+      if (sliderEl && document.activeElement !== sliderEl) {
+        sliderEl.value = xUm;
+      }
+      const lblMirrorVal = document.getElementById('lblMirrorPosVal');
+      if (lblMirrorVal) lblMirrorVal.textContent = `x = ${xUm.toFixed(2)} µm → OPD δ = ${opdUm.toFixed(2)} µm`;
+      const readOpd = document.getElementById('readoutOpdUm');
+      if (readOpd) readOpd.textContent = `${opdUm.toFixed(2)} µm`;
+      const readFringe = document.getElementById('readoutHeNeFringes');
+      if (readFringe) readFringe.textContent = `${heneFringes.toFixed(1)} fringes`;
+      const waveWrap = document.getElementById('michelsonWaveSvgWrap');
+      if (waveWrap) waveWrap.innerHTML = buildMichelsonWaveSvg();
+      const igramWrap = document.getElementById('michelsonIgramSvgWrap');
+      if (igramWrap) igramWrap.innerHTML = buildInterferogramTraceSvg();
+      renderBench();
+    }
+
+    function stepMirrorPosition(deltaUm) {
+      simParams.autoScanMirror = false;
+      syncMirrorAutoScanTimer();
+      const nextVal = Math.max(-25, Math.min(25, +(simParams.mirrorPosUm + deltaUm).toFixed(2)));
+      simParams.mirrorPosUm = nextVal;
+      const autoBtn = document.getElementById('btnToggleMirrorAuto');
+      if (autoBtn) autoBtn.textContent = '▶ Auto-Scan';
+      updateMirrorVisualsInPlace();
+    }
+
+    function renderMichelsonTab() {
+      const { xUm, opdUm, halfLambdaShiftX, heneFringes } = getMichelsonPhysicsReadouts();
+      const travel4Cm1 = (1 / (2 * 4)).toFixed(3); // 0.125 cm
+
+      el.paneMichelson.innerHTML = `
+        <div class="sim-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+            <span style="font-size:0.72rem;font-weight:800;color:#1e1b4b;">Michelson Interferometer Mirror Control</span>
+            <button type="button" id="btnLaunchOverheadFromTab" class="btn btn-indigo" style="padding:0.28rem 0.55rem;font-size:0.7rem;background:linear-gradient(90deg,#e0e7ff,#fef3c7);">
+              🔭 Overhead Wave Animation
+            </button>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <span>Moving Mirror Position (x)</span>
+              <span id="lblMirrorPosVal" style="font-family:var(--font-mono);">x = ${xUm.toFixed(2)} µm → OPD δ = ${opdUm.toFixed(2)} µm</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <button type="button" id="btnMirrorStepDown" class="btn btn-muted" style="padding:0.28rem 0.48rem;font-size:0.74rem;" title="Step Mirror -0.05 µm">◀ -0.05 µm</button>
+              <input id="ctrlMirrorX" type="range" min="-25" max="25" step="0.05" value="${xUm}" class="control-range" style="flex:1;"/>
+              <button type="button" id="btnMirrorStepUp" class="btn btn-muted" style="padding:0.28rem 0.48rem;font-size:0.74rem;" title="Step Mirror +0.05 µm">+0.05 µm ▶</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 0.95fr;gap:0.4rem;">
+            <button type="button" id="btnJumpZpd" class="btn btn-amber" style="padding:0.42rem 0.35rem;font-size:0.72rem;">🎯 Snap to ZPD (δ = 0)</button>
+            <button type="button" id="btnJumpDestructive" class="btn btn-indigo" style="padding:0.42rem 0.35rem;font-size:0.72rem;">½λ Shift (${halfLambdaShiftX.toFixed(2)} µm)</button>
+            <button type="button" id="btnToggleMirrorAuto" class="btn btn-emerald" style="padding:0.42rem 0.35rem;font-size:0.72rem;">${simParams.autoScanMirror ? '⏸ Pause' : '▶ Auto-Scan'}</button>
+          </div>
+        </div>
+
+        <div class="readout-grid-3">
+          <div class="digital-meter">
+            <span style="font-size:0.56rem;text-transform:uppercase;color:#9ca3af;display:block;">OPD (Δ = 2X)</span>
+            <span id="readoutOpdUm" style="font-size:0.9rem;font-weight:800;">${opdUm.toFixed(2)} µm</span>
+          </div>
+          <div class="metric-meter">
+            <span style="font-size:0.56rem;text-transform:uppercase;color:#4b5563;font-weight:700;display:block;">HE-NE FRINGES</span>
+            <span id="readoutHeNeFringes" style="font-size:0.86rem;font-weight:800;">${heneFringes.toFixed(1)} fringes</span>
+          </div>
+          <div class="metric-meter" style="background:#e0e7ff;">
+            <span style="font-size:0.56rem;text-transform:uppercase;color:#3730a3;font-weight:700;display:block;">TRAVEL FOR 4 CM⁻¹</span>
+            <span style="font-size:0.86rem;font-weight:800;">Δx = ${travel4Cm1} cm</span>
+          </div>
+        </div>
+
+        <div class="plot-card">
+          <div class="plot-header">
+            <span>Live Wave Superposition (Arm 1 + Arm 2 → Recombined Beam)</span>
+          </div>
+          <div id="michelsonWaveSvgWrap" class="plot-svg-wrap" style="height:220px;">${buildMichelsonWaveSvg()}</div>
+        </div>
+
+        <div class="plot-card">
+          <div class="plot-header" style="flex-direction:column;align-items:flex-start;gap:2px;">
+            <span>Recorded Interferogram I(δ) vs. Optical Path Difference</span>
+            <span style="color:#0d9488;font-size:0.7rem;font-weight:800;">FFT transforms I(δ) → Spectrum</span>
+          </div>
+          <div id="michelsonIgramSvgWrap" class="plot-svg-wrap" style="height:185px;">${buildInterferogramTraceSvg()}</div>
+        </div>
+      `;
+
+      document.getElementById('ctrlMirrorX').oninput = e => {
+        simParams.autoScanMirror = false;
+        syncMirrorAutoScanTimer();
+        simParams.mirrorPosUm = parseFloat(e.target.value);
+        const autoBtn = document.getElementById('btnToggleMirrorAuto');
+        if (autoBtn) autoBtn.textContent = '▶ Auto-Scan';
+        updateMirrorVisualsInPlace();
+      };
+      document.getElementById('btnMirrorStepDown').onclick = () => stepMirrorPosition(-0.05);
+      document.getElementById('btnMirrorStepUp').onclick = () => stepMirrorPosition(0.05);
+      document.getElementById('btnLaunchOverheadFromTab').onclick = () => {
+        openOverheadWaveModal();
+      };
+      document.getElementById('btnJumpZpd').onclick = () => {
+        simParams.autoScanMirror = false;
+        syncMirrorAutoScanTimer();
+        simParams.mirrorPosUm = 0.0;
+        renderMichelsonTab();
+        renderBench();
+      };
+      document.getElementById('btnJumpDestructive').onclick = () => {
+        simParams.autoScanMirror = false;
+        syncMirrorAutoScanTimer();
+        simParams.mirrorPosUm = halfLambdaShiftX;
+        renderMichelsonTab();
+        renderBench();
+      };
+      document.getElementById('btnToggleMirrorAuto').onclick = () => {
+        simParams.autoScanMirror = !simParams.autoScanMirror;
+        syncMirrorAutoScanTimer();
+        renderMichelsonTab();
+      };
+    }
+
+    /* ============================================================================
+       7. SAMPLE PREPARATION & LIVE FTIR SPECTRUM SIMULATOR
+       ============================================================================ */
+    function computeAcquisitionMetrics() {
+      // Mirror travel delta_max = 1 / resolution (cm), physical mirror displacement x_max = delta_max / 2
+      const opdMaxCm = 1.0 / simParams.resolutionCm1;
+      const mirrorTravelMm = (opdMaxCm / 2) * 10;
+
+      // Single scan time depends on mirror travel & scan velocity (kHz He-Ne fringes)
+      // Number of He-Ne fringes per scan = opdMaxCm / 632.8e-7 cm
+      const fringesPerScan = opdMaxCm / 632.8e-7;
+      const singleScanSec = Math.max(0.18, fringesPerScan / (simParams.scanVelocityKHz * 1000));
+
+      const effectiveScans = Math.min(simParams.numScans, simParams.scansToAverage);
+      const totalCollectionSec = singleScanSec * effectiveScans;
+
+      // SNR scales with sqrt(scansToAverage), detector sensitivity, and resolution throughput
+      const detGain = simParams.detectorType === 'mct' ? 2.4 : 1.0;
+      const resThroughput = Math.sqrt(simParams.resolutionCm1 / 4.0);
+      const snrFactor = Math.sqrt(effectiveScans) * detGain * resThroughput;
+
+      return {
+        opdMaxCm,
+        mirrorTravelMm,
+        singleScanSec,
+        effectiveScans,
+        totalCollectionSec,
+        snrFactor
+      };
+    }
+
+    function deterministicNoise(idx, amp) {
+      const pseudo = Math.sin(idx * 17.131 + 91.7) * 43758.5453;
+      return ((pseudo - Math.floor(pseudo)) * 2 - 1) * amp;
+    }
+
+    function buildFtirSpectrumSvg(curvePts, isAbsorbance, cursorCm1) {
+      const W = 520, H = 230, padL = 48, padR = 16, padT = 16, padB = 36;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      // Standard FTIR convention: 4000 cm^-1 on LEFT -> 400 cm^-1 on RIGHT
+      const xLeft = 4000, xRight = 400;
+      const yMin = 0, yMax = isAbsorbance ? 1.5 : 105;
+
+      const mapX = cm1 => padL + ((xLeft - cm1) / (xLeft - xRight)) * pw;
+      const mapY = val => padT + (1 - Math.max(0, Math.min(1, (val - yMin) / (yMax - yMin)))) * ph;
+
+      let gridSvg = '';
+      const ticksX = [4000, 3500, 3000, 2500, 2000, 1500, 1000, 500];
+      ticksX.forEach(t => {
+        const gx = mapX(t);
+        gridSvg += `<line x1="${gx.toFixed(1)}" y1="${padT}" x2="${gx.toFixed(1)}" y2="${padT + ph}" stroke="#f1f5f9" stroke-width="1"/>`;
+        gridSvg += `<text x="${gx.toFixed(1)}" y="${padT + ph + 14}" text-anchor="middle" font-size="9.5" fill="#475569">${t}</text>`;
+      });
+
+      const ticksY = isAbsorbance ? [0, 0.3, 0.6, 0.9, 1.2, 1.5] : [0, 20, 40, 60, 80, 100];
+      ticksY.forEach(ty => {
+        const gy = mapY(ty);
+        gridSvg += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${padL + pw}" y2="${gy.toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>`;
+        gridSvg += `<text x="${padL - 5}" y="${gy.toFixed(1) + 3}" text-anchor="end" font-size="9.5" fill="#475569">${isAbsorbance ? ty.toFixed(1) : ty}</text>`;
+      });
+
+      const pathD = curvePts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${mapX(pt.x).toFixed(1)} ${mapY(pt.y).toFixed(1)}`).join(' ');
+      const cx = mapX(cursorCm1);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+          ${gridSvg}
+          <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#111827" stroke-width="1.6"/>
+          <line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT + ph}" stroke="#f59e0b" stroke-width="1.7" stroke-dasharray="4,3"/>
+          <path d="${pathD}" fill="none" stroke="${isAbsorbance ? '#7c3aed' : '#0284c7'}" stroke-width="2" stroke-linejoin="round"/>
+          <text x="${padL + pw / 2}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Wavenumber ν̃ (cm⁻¹)</text>
+          <text x="14" y="${padT + ph / 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a" transform="rotate(-90 14 ${padT + ph / 2})">${isAbsorbance ? 'Absorbance (A)' : '% Transmittance'}</text>
+        </svg>
+      `;
+    }
+
+    function renderSpectrumTab() {
+      if (!state.isPoweredOn) {
+        el.paneSpectrum.innerHTML = `
+          <div class="stage-card" style="background:#fef3c7;">
+            <div class="stage-kicker" style="color:#92400e;">FTIR Instrument Standby</div>
+            <p class="stage-desc">Click <strong>POWER: ON</strong> in the top toolbar to energize the SiC Globar, He-Ne laser, and FFT processor.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const comp = SAMPLE_COMPOUNDS[simParams.compound];
+      const prepEval = evaluateSamplePrepPhysics(simParams.compound, simParams.prepMethod);
+      const metrics = computeAcquisitionMetrics();
+      const isAbs = simParams.displayMode === 'absorbance';
+
+      // Resolution broadening factor: at 4 cm^-1 -> 1.0x; at 16 cm^-1 -> ~2.6x broader; at 0.5 cm^-1 -> ~0.72x sharper
+      const resBroadening = Math.pow(simParams.resolutionCm1 / 4.0, 0.68);
+      const resPeakDrop = simParams.resolutionCm1 > 4 ? (1 - (simParams.resolutionCm1 - 4) * 0.022) : 1.0;
+
+      // Baseline noise inversely proportional to SNR factor
+      const baseNoiseAbs = 0.024 / Math.max(0.5, metrics.snrFactor);
+
+      const pts = [];
+      let idx = 0;
+      let cursorVal = isAbs ? 0 : 100;
+      let nearestPeakLabel = 'Baseline region (no major functional group band)';
+      let minPeakDist = 38;
+
+      comp.peaks.forEach(pk => {
+        const d = Math.abs(pk.cm1 - simParams.cursorCm1);
+        if (d < minPeakDist) { minPeakDist = d; nearestPeakLabel = pk.label; }
+      });
+
+      for (let cm1 = 4000; cm1 >= 400; cm1 -= 5) {
+        let absVal = 0.015;
+
+        // Sample peaks convolved with instrumental resolution & prep quality
+        comp.peaks.forEach(pk => {
+          const effWidth = Math.max(4.5, pk.width * resBroadening);
+          const effAmp = pk.amp * prepEval.scale * resPeakDrop;
+          absVal += effAmp * Math.exp(-0.5 * Math.pow((cm1 - pk.cm1) / effWidth, 2));
+        });
+
+        // Scattering baseline tilt if poor solid dispersion
+        if (prepEval.baselineSlope > 0) {
+          absVal += prepEval.baselineSlope * Math.pow((cm1 - 400) / 3600, 1.3);
+        }
+
+        // Unsubtracted atmospheric CO2 (2349 cm^-1) and H2O vapor (3700-3550 & 1650-1550 cm^-1) if Background I0 not collected
+        if (!simParams.backgroundCollected) {
+          absVal += 0.34 * Math.exp(-0.5 * Math.pow((cm1 - 2349) / 14, 2));
+          absVal += 0.16 * Math.exp(-0.5 * Math.pow((cm1 - 3650) / 45, 2));
+          absVal += 0.14 * Math.exp(-0.5 * Math.pow((cm1 - 1620) / 40, 2));
+        }
+
+        const nse = deterministicNoise(idx++, baseNoiseAbs);
+        const finalAbs = Math.max(0.002, Math.min(1.8, absVal + nse));
+        const pctT = Math.max(1.5, Math.min(100, 100 * Math.pow(10, -finalAbs)));
+        const yPlot = isAbs ? finalAbs : pctT;
+        pts.push({ x: cm1, y: yPlot });
+
+        if (Math.abs(cm1 - simParams.cursorCm1) <= 3) {
+          cursorVal = yPlot;
+        }
+      }
+
+      state.lastSpectrumSvg = buildFtirSpectrumSvg(pts, isAbs, simParams.cursorCm1);
+
+      const prepBannerClass = prepEval.quality === 'error' ? 'warn-card' : 'notes-card';
+
+      el.paneSpectrum.innerHTML = `
+        <div class="sim-box">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+            <div class="control-row">
+              <div class="control-label"><span>1. Select Analyte Sample</span></div>
+              <select id="ctrlSampleComp" class="control-select">
+                ${Object.values(SAMPLE_COMPOUNDS).map(c => `<option value="${c.id}" ${simParams.compound === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>2. KBr Sample Preparation</span></div>
+              <select id="ctrlPrepMethod" class="control-select">
+                ${Object.values(PREP_METHODS).map(p => `<option value="${p.id}" ${simParams.prepMethod === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+            <div class="control-row">
+              <div class="control-label">
+                <span>Spectral Resolution (Δν̃)</span>
+                <span>${simParams.resolutionCm1} cm⁻¹</span>
+              </div>
+              <select id="ctrlResolution" class="control-select">
+                <option value="0.5" ${simParams.resolutionCm1 === 0.5 ? 'selected' : ''}>0.5 cm⁻¹ (High Res • Δx = 1.0 cm)</option>
+                <option value="1" ${simParams.resolutionCm1 === 1 ? 'selected' : ''}>1 cm⁻¹ (Fine • Δx = 0.50 cm)</option>
+                <option value="2" ${simParams.resolutionCm1 === 2 ? 'selected' : ''}>2 cm⁻¹ (Sharp • Δx = 0.25 cm)</option>
+                <option value="4" ${simParams.resolutionCm1 === 4 ? 'selected' : ''}>4 cm⁻¹ (Standard • Δx = 0.125 cm)</option>
+                <option value="8" ${simParams.resolutionCm1 === 8 ? 'selected' : ''}>8 cm⁻¹ (Fast • Δx = 0.063 cm)</option>
+                <option value="16" ${simParams.resolutionCm1 === 16 ? 'selected' : ''}>16 cm⁻¹ (Coarse • Δx = 0.031 cm)</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <span>Detector &amp; Background I₀</span>
+              </div>
+              <div style="display:flex;gap:0.3rem;">
+                <select id="ctrlDetector" class="control-select" style="flex:1;">
+                  <option value="dtgs" ${simParams.detectorType === 'dtgs' ? 'selected' : ''}>DTGS (Room Temp)</option>
+                  <option value="mct" ${simParams.detectorType === 'mct' ? 'selected' : ''}>MCT (LN₂ Cooled)</option>
+                </select>
+                <button type="button" id="btnToggleBg" class="btn ${simParams.backgroundCollected ? 'btn-emerald' : 'btn-rose'}" style="padding:0.25rem 0.45rem;font-size:0.66rem;">
+                  ${simParams.backgroundCollected ? '✓ I₀ Blanked' : 'No I₀ Blank'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem;">
+            <div class="control-row">
+              <div class="control-label"><span>Number of Scans</span><span>${simParams.numScans}</span></div>
+              <select id="ctrlNumScans" class="control-select">
+                ${[1, 4, 16, 32, 64, 128, 256].map(n => `<option value="${n}" ${simParams.numScans === n ? 'selected' : ''}>${n} scans</option>`).join('')}
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Scans to Average</span><span>${simParams.scansToAverage}</span></div>
+              <select id="ctrlScansAvg" class="control-select">
+                ${[1, 4, 16, 32, 64, 128, 256].filter(n => n <= simParams.numScans).map(n => `<option value="${n}" ${simParams.scansToAverage === n ? 'selected' : ''}>${n} avg</option>`).join('')}
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Mirror Velocity</span><span>${simParams.scanVelocityKHz} kHz</span></div>
+              <select id="ctrlScanVel" class="control-select">
+                <option value="10" ${simParams.scanVelocityKHz === 10 ? 'selected' : ''}>10 kHz (Slow)</option>
+                <option value="20" ${simParams.scanVelocityKHz === 20 ? 'selected' : ''}>20 kHz (Std)</option>
+                <option value="40" ${simParams.scanVelocityKHz === 40 ? 'selected' : ''}>40 kHz (Rapid)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <span>Wavenumber Cursor (ν̃): <strong>${simParams.cursorCm1} cm⁻¹</strong> (${isAbs ? `${cursorVal.toFixed(3)} A` : `${cursorVal.toFixed(1)} %T`})</span>
+              <button type="button" id="btnToggleDisplayMode" class="btn btn-amber" style="padding:0.15rem 0.45rem;font-size:0.64rem;">
+                Mode: ${isAbs ? 'Absorbance (A)' : '% Transmittance'}
+              </button>
+            </div>
+            <input id="ctrlCursorCm1" type="range" min="400" max="4000" step="2" value="${simParams.cursorCm1}" class="control-range"/>
+            <div style="font-size:0.67rem;color:#3730a3;font-weight:700;">Band Assignment: ${nearestPeakLabel}</div>
+          </div>
+        </div>
+
+        <div class="readout-grid-3">
+          <div class="digital-meter">
+            <span style="font-size:0.56rem;text-transform:uppercase;color:#9ca3af;display:block;">Collection Time</span>
+            <span style="font-size:0.86rem;font-weight:800;">${metrics.totalCollectionSec.toFixed(1)} s</span>
+          </div>
+          <div class="metric-meter">
+            <span style="font-size:0.56rem;text-transform:uppercase;color:#4b5563;font-weight:700;display:block;">Mirror Travel (Δx)</span>
+            <span style="font-size:0.84rem;font-weight:800;">${metrics.mirrorTravelMm.toFixed(2)} mm</span>
+          </div>
+          <div class="metric-meter" style="background:#d1fae5;">
+            <span style="font-size:0.56rem;text-transform:uppercase;color:#065f46;font-weight:700;display:block;">Relative SNR (√N)</span>
+            <span style="font-size:0.84rem;font-weight:800;">${metrics.snrFactor.toFixed(1)}×</span>
+          </div>
+        </div>
+
+        <div class="plot-card">
+          <div class="plot-header">
+            <span>FTIR Spectrum: ${comp.name}</span>
+            <span style="font-family:var(--font-mono);font-size:0.64rem;color:#4b5563;">${simParams.resolutionCm1} cm⁻¹ | ${simParams.scansToAverage} scans</span>
+          </div>
+          <div class="plot-svg-wrap">${state.lastSpectrumSvg}</div>
+        </div>
+
+        <div class="${prepBannerClass}">
+          <strong>Sample Prep &amp; Matrix Check:</strong> ${prepEval.msg}
+        </div>
+      `;
+
+      document.getElementById('ctrlSampleComp').onchange = e => {
+        simParams.compound = e.target.value;
+        renderBench();
+        renderSpectrumTab();
+        renderLabGuide();
+      };
+      document.getElementById('ctrlPrepMethod').onchange = e => {
+        simParams.prepMethod = e.target.value;
+        renderBench();
+        renderSpectrumTab();
+        renderLabGuide();
+      };
+      document.getElementById('ctrlResolution').onchange = e => {
+        simParams.resolutionCm1 = parseFloat(e.target.value);
+        renderBench();
+        renderSpectrumTab();
+      };
+      document.getElementById('ctrlDetector').onchange = e => {
+        simParams.detectorType = e.target.value;
+        renderBench();
+        renderSpectrumTab();
+      };
+      document.getElementById('btnToggleBg').onclick = () => {
+        simParams.backgroundCollected = !simParams.backgroundCollected;
+        renderSpectrumTab();
+      };
+      document.getElementById('ctrlNumScans').onchange = e => {
+        simParams.numScans = parseInt(e.target.value, 10);
+        if (simParams.scansToAverage > simParams.numScans) {
+          simParams.scansToAverage = simParams.numScans;
+        }
+        renderBench();
+        renderSpectrumTab();
+      };
+      document.getElementById('ctrlScansAvg').onchange = e => {
+        simParams.scansToAverage = parseInt(e.target.value, 10);
+        renderBench();
+        renderSpectrumTab();
+      };
+      document.getElementById('ctrlScanVel').onchange = e => {
+        simParams.scanVelocityKHz = parseInt(e.target.value, 10);
+        renderSpectrumTab();
+      };
+      document.getElementById('btnToggleDisplayMode').onclick = () => {
+        simParams.displayMode = simParams.displayMode === 'transmittance' ? 'absorbance' : 'transmittance';
+        renderSpectrumTab();
+      };
+      document.getElementById('ctrlCursorCm1').oninput = e => {
+        simParams.cursorCm1 = parseInt(e.target.value, 10);
+        renderSpectrumTab();
+      };
+    }
+
+    /* ============================================================================
+       8. 6-STAGE GUIDED LAB CURRICULUM
+       ============================================================================ */
+    function switchRightTab(tab) {
+      state.activeRightTab = tab;
+      el.tabGuide.classList.toggle('active', tab === 'guide');
+      el.tabMichelson.classList.toggle('active', tab === 'michelson');
+      el.tabSpectrum.classList.toggle('active', tab === 'spectrum');
+      el.paneGuide.classList.toggle('hidden', tab !== 'guide');
+      el.paneMichelson.classList.toggle('hidden', tab !== 'michelson');
+      el.paneSpectrum.classList.toggle('hidden', tab !== 'spectrum');
+      syncMirrorAutoScanTimer();
+      if (tab === 'michelson') renderMichelsonTab();
+      if (tab === 'spectrum') renderSpectrumTab();
+    }
+
+    function renderStepPills() {
+      el.studentHeaderTag.textContent = labData.studentName.trim()
+        ? `Student: ${labData.studentName.trim()} (${labData.completedStages.size}/6 Steps)`
+        : `Student: Enter Name in Step 1 (${labData.completedStages.size}/6)`;
+
+      el.stepPillsRow.innerHTML = LAB_STAGES.map(st => {
+        const isDone = labData.completedStages.has(st.id);
+        const isActive = labData.currentStage === st.id;
+        const maxUnlocked = Math.max(0, ...Array.from(labData.completedStages), labData.completedStages.size);
+        const isLocked = st.id > maxUnlocked;
+        return `
+          <button type="button" class="step-pill ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''} ${isLocked ? 'locked' : ''}"
+                  data-stage-idx="${st.id}" ${isLocked ? 'disabled' : ''}>
+            ${isDone ? '✓' : ''} ${st.short}
+          </button>
+        `;
+      }).join('');
+
+      el.stepPillsRow.querySelectorAll('.step-pill:not(.locked)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          labData.currentStage = parseInt(btn.dataset.stageIdx, 10);
+          switchRightTab('guide');
+          renderLabGuide();
+        });
+      });
+    }
+
+    function renderLabGuide() {
+      renderStepPills();
+      const s = labData.currentStage;
+
+      if (s === 0) {
+        const isNameValid = () => labData.studentName.trim().length >= 2;
+        const isAnsValid = () => labData.s1WhyInterferometer.trim().length >= 14;
+        const canComplete = () => isNameValid() && isAnsValid();
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 1 of 6 &bull; Assembled FTIR Architecture</div>
+            <h3 class="stage-heading">Explore the Assembled Michelson FTIR Optical Train</h3>
+            <p class="stage-desc">
+              Unlike dispersive UV-Vis spectrophotometers that isolate one wavelength at a time with a diffraction grating and narrow slits, a modern <strong>FTIR Spectrometer</strong> passes <em>all</em> Mid-IR wavelengths from the <strong>SiC Globar</strong> simultaneously through a <strong>Michelson Interferometer</strong>, using a <strong>632.8 nm He-Ne Laser</strong> to clock mirror position.
+            </p>
+            <div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:0.45rem;">
+              <div class="lab-field">
+                <label class="lab-label">Student Full Name *</label>
+                <input id="inpStudentName" type="text" class="lab-input" placeholder="e.g., Taylor Brooks" value="${escapeHtml(labData.studentName)}"/>
+              </div>
+              <div class="lab-field">
+                <label class="lab-label">Lab Section</label>
+                <input id="inpLabSection" type="text" class="lab-input" value="${escapeHtml(labData.labSection)}"/>
+              </div>
+            </div>
+
+            <div class="checklist-box">
+              <div class="check-item"><span id="chkDotName" class="check-dot ${isNameValid() ? 'done' : ''}">${isNameValid() ? '✓' : '1'}</span><span>Enter your name and section above.</span></div>
+              <div class="check-item"><span class="check-dot done">✓</span><span>Click any block on the optical bench (<em>SiC Globar</em>, <em>He-Ne Laser</em>, <em>KBr Sample Compartment</em>) to inspect its physical function.</span></div>
+              <div class="check-item"><span id="chkDotS1" class="check-dot ${isAnsValid() ? 'done' : ''}">${isAnsValid() ? '✓' : '2'}</span><span>Answer the architectural question below.</span></div>
+            </div>
+
+            <div class="lab-field">
+              <label class="lab-label">Question 1: Explain how the Michelson Interferometer and 632.8 nm He-Ne Laser give FTIR its Multiplex (Fellgett) and Wavelength Precision (Connes) advantages.</label>
+              <textarea id="inpS1Ans" class="lab-textarea" placeholder="Describe how all frequencies are modulated simultaneously without slits, and how He-Ne interference fringes trigger exact ADC sampling...">${escapeHtml(labData.s1WhyInterferometer)}</textarea>
+            </div>
+            <button id="btnNextStage0" class="btn btn-emerald" style="width:100%;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+              Continue to Michelson Wave Physics →
+            </button>
+          </div>
+        `;
+
+        const sync0 = () => {
+          document.getElementById('chkDotName').classList.toggle('done', isNameValid());
+          document.getElementById('chkDotName').textContent = isNameValid() ? '✓' : '1';
+          document.getElementById('chkDotS1').classList.toggle('done', isAnsValid());
+          document.getElementById('chkDotS1').textContent = isAnsValid() ? '✓' : '2';
+          document.getElementById('btnNextStage0').disabled = !canComplete();
+          renderStepPills();
+        };
+        document.getElementById('inpStudentName').oninput = e => { labData.studentName = e.target.value; sync0(); };
+        document.getElementById('inpLabSection').oninput = e => { labData.labSection = e.target.value; };
+        document.getElementById('inpS1Ans').oninput = e => { labData.s1WhyInterferometer = e.target.value; sync0(); };
+        document.getElementById('btnNextStage0').onclick = () => {
+          labData.completedStages.add(0);
+          labData.currentStage = 1;
+          switchRightTab('michelson');
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 1) {
+        const canComplete = () => labData.s2ConstructiveDestructive.trim().length >= 14;
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 2 of 6 &bull; Wave Superposition in the Michelson Interferometer</div>
+            <h3 class="stage-heading">Constructive &amp; Destructive Interference vs. Mirror Position</h3>
+            <p class="stage-desc">
+              Open the <strong>〰️ Michelson Waves</strong> tab (or click the <strong>Michelson Interferometer</strong> block on the bench). Translate the moving mirror by <strong>x</strong> (optical path difference <strong>δ = 2x</strong>):
+              <br/>&bull; Test <strong>Single Wavenumber</strong> mode: find mirror positions giving <strong>Constructive (δ = nλ)</strong> vs. <strong>Destructive (δ = (n + ½)λ)</strong> interference.
+              <br/>&bull; Switch to <strong>Broadband SiC Globar</strong> mode and observe why all wavelengths add constructively <em>only</em> at <strong>Zero Path Difference (ZPD, x = 0)</strong>, forming the sharp centerburst!
+            </p>
+            <div class="lab-field">
+              <label class="lab-label">Question 2: What mirror displacement x (relative to λ) produces destructive interference, and why does a broadband IR source create a single sharp centerburst at ZPD (x = 0)?</label>
+              <textarea id="inpS2Ans" class="lab-textarea" placeholder="Relate optical path difference δ = 2x to λ/2 for destructive cancellation, and explain multi-frequency phase cancellation away from ZPD...">${escapeHtml(labData.s2ConstructiveDestructive)}</textarea>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnOpenWavesTab" class="btn btn-indigo">Open Michelson Waves</button>
+              <button id="btnNextStage1" class="btn btn-emerald" style="flex:1;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+                Continue to Sample Prep →
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('inpS2Ans').oninput = e => {
+          labData.s2ConstructiveDestructive = e.target.value;
+          document.getElementById('btnNextStage1').disabled = !canComplete();
+        };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 0; renderLabGuide(); };
+        document.getElementById('btnOpenWavesTab').onclick = () => switchRightTab('michelson');
+        document.getElementById('btnNextStage1').onclick = () => {
+          labData.completedStages.add(1);
+          labData.currentStage = 2;
+          switchRightTab('spectrum');
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 2) {
+        const canComplete = () => labData.s3SamplePrepRationale.trim().length >= 14;
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 3 of 6 &bull; Alkali Halide Sample Preparation</div>
+            <h3 class="stage-heading">Pressed KBr Pellets, Drop-Cast &amp; Sandwiched KBr Plates</h3>
+            <p class="stage-desc">
+              In the <strong>📈 Sample &amp; Spectrum</strong> tab, test placing different compounds into the <strong>KBr Sample Compartment</strong> using each preparation technique:
+              <br/>1. <strong>Salicylic Acid</strong> (crystalline solid): compare a <em>Pressed KBr Pellet</em> vs. dry powder between plates.
+              <br/>2. <strong>Isopropanol</strong> (volatile liquid, bp 82.5 °C) vs. <strong>Acetophenone</strong> (bp 202 °C): compare <em>Drop-Cast on a single KBr plate</em> vs. a <em>Capillary film between two KBr plates</em>.
+            </p>
+            <div class="lab-field">
+              <label class="lab-label">Question 3: Why is KBr used instead of glass/quartz, and how do you choose between a pressed KBr pellet, drop-casting on one KBr plate, and sandwiching a drop between two KBr plates?</label>
+              <textarea id="inpS3Ans" class="lab-textarea" placeholder="Discuss IR transparency of ionic KBr down to 400 cm⁻¹, scattering in solids, and volatility/evaporation in liquids...">${escapeHtml(labData.s3SamplePrepRationale)}</textarea>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnOpenSpecTab" class="btn btn-indigo">Open Sample &amp; Spectrum</button>
+              <button id="btnNextStage2" class="btn btn-emerald" style="flex:1;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+                Continue to Resolution →
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('inpS3Ans').oninput = e => {
+          labData.s3SamplePrepRationale = e.target.value;
+          document.getElementById('btnNextStage2').disabled = !canComplete();
+        };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 1; renderLabGuide(); };
+        document.getElementById('btnOpenSpecTab').onclick = () => switchRightTab('spectrum');
+        document.getElementById('btnNextStage2').onclick = () => {
+          labData.completedStages.add(2);
+          labData.currentStage = 3;
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 3) {
+        const canComplete = () => labData.s4ResolutionMirrorObs.trim().length >= 14;
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 4 of 6 &bull; Spectral Resolution &amp; Optical Path Difference</div>
+            <h3 class="stage-heading">How Mirror Travel Distance Controls Spectral Resolution</h3>
+            <p class="stage-desc">
+              Select <strong>Polystyrene Calibration Film</strong> (Film Card) and zoom in on the closely spaced aromatic C–H bands (<strong>3060 / 3026 cm⁻¹</strong>) and ring stretches (<strong>1601 / 1493 cm⁻¹</strong>). Vary <strong>Spectral Resolution (Δν̃)</strong> from <code>16 cm⁻¹</code> down to <code>0.5 cm⁻¹</code> and watch how <strong>Mirror Travel (Δx)</strong> and <strong>Collection Time</strong> respond!
+            </p>
+            <div class="lab-field">
+              <label class="lab-label">Question 4: What mathematical relationship links spectral resolution (Δν̃) to moving mirror travel distance (Δx), and what happens to closely spaced Polystyrene peaks at 16 cm⁻¹ vs. 1–2 cm⁻¹?</label>
+              <textarea id="inpS4Ans" class="lab-textarea" placeholder="Cite Δν̃ = 1 / δ_max = 1 / (2·Δx) and describe peak separation vs. scan time trade-offs...">${escapeHtml(labData.s4ResolutionMirrorObs)}</textarea>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnOpenSpecTab" class="btn btn-indigo">Test Resolution</button>
+              <button id="btnNextStage3" class="btn btn-emerald" style="flex:1;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+                Continue to Scans &amp; SNR →
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('inpS4Ans').oninput = e => {
+          labData.s4ResolutionMirrorObs = e.target.value;
+          document.getElementById('btnNextStage3').disabled = !canComplete();
+        };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 2; renderLabGuide(); };
+        document.getElementById('btnOpenSpecTab').onclick = () => switchRightTab('spectrum');
+        document.getElementById('btnNextStage3').onclick = () => {
+          labData.completedStages.add(3);
+          labData.currentStage = 4;
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 4) {
+        const canComplete = () => labData.s5SnrTimeObs.trim().length >= 14;
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 5 of 6 &bull; Co-Added Scans, Velocity &amp; Background Ratioing</div>
+            <h3 class="stage-heading">Signal-to-Noise (√N), Collection Time &amp; Atmospheric Blanking</h3>
+            <p class="stage-desc">
+              In the <strong>📈 Sample &amp; Spectrum</strong> tab:
+              <br/>1. Compare <strong>1 scan</strong> vs. <strong>16 scans</strong> vs. <strong>64 scans averaged</strong> (and test <strong>DTGS</strong> vs. liquid-N₂ cooled <strong>MCT</strong> detector).
+              <br/>2. Toggle <strong>I₀ Blanked / No I₀ Blank</strong> to see what happens when atmospheric CO₂ (2349 cm⁻¹) and H₂O vapor are not ratioed out.
+            </p>
+            <div class="lab-field">
+              <label class="lab-label">Question 5: By what factor does SNR improve when increasing co-added scans from 1 to 64 (and how does Collection Time scale), and why must a background spectrum (I₀) be collected?</label>
+              <textarea id="inpS5Ans" class="lab-textarea" placeholder="Explain SNR ∝ √N (8× improvement for 64 scans at 64× time) and single-beam ratioing T = I / I₀ to remove CO₂, H₂O, and Globar profile...">${escapeHtml(labData.s5SnrTimeObs)}</textarea>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnOpenSpecTab" class="btn btn-indigo">Test Scans &amp; I₀</button>
+              <button id="btnNextStage4" class="btn btn-emerald" style="flex:1;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+                Continue to Unknown X →
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('inpS5Ans').oninput = e => {
+          labData.s5SnrTimeObs = e.target.value;
+          document.getElementById('btnNextStage4').disabled = !canComplete();
+        };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 3; renderLabGuide(); };
+        document.getElementById('btnOpenSpecTab').onclick = () => switchRightTab('spectrum');
+        document.getElementById('btnNextStage4').onclick = () => {
+          labData.completedStages.add(4);
+          labData.currentStage = 5;
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 5) {
+        const canFinish = () => labData.s6UnknownPeaks.trim().length >= 14 && labData.s6UnknownIdentity.trim().length >= 12;
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 6 of 6 &bull; Unknown Compound X Structure Elucidation</div>
+            <h3 class="stage-heading">Prepare, Acquire &amp; Identify Unknown Compound X</h3>
+            <p class="stage-desc">
+              Load <strong>Unknown Compound X (Neat Liquid)</strong> in the <strong>📈 Sample &amp; Spectrum</strong> tab, choose the proper KBr sample preparation method, optimize your resolution &amp; scan averaging, and use the wavenumber cursor to assign its major diagnostic peaks!
+            </p>
+            <div class="lab-field">
+              <label class="lab-label">1. Diagnostic Peak Table for Unknown X (List at least 4 major peaks in cm⁻¹ and their functional group vibrations)</label>
+              <textarea id="inpS6Peaks" class="lab-textarea" placeholder="e.g., 3064 cm⁻¹ (=C–H aromatic), 2982 cm⁻¹ (sp³ C–H), 1718 cm⁻¹ (conjugated ester C=O), 1276 & 1109 cm⁻¹ (C–O–C), 711 cm⁻¹ (monosubstituted benzene)...">${escapeHtml(labData.s6UnknownPeaks)}</textarea>
+            </div>
+            <div class="lab-field">
+              <label class="lab-label">2. Functional Class &amp; Structure Identification (Explain how you ruled out carboxylic acids, alcohols, and simple ketones)</label>
+              <textarea id="inpS6Identity" class="lab-textarea" placeholder="Identify the functional group class (aromatic ester / ethyl benzoate) and summarize your sample prep & acquisition settings...">${escapeHtml(labData.s6UnknownIdentity)}</textarea>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnOpenSpecTab" class="btn btn-indigo">Inspect Unknown X</button>
+              <button id="btnCompleteLab" class="btn btn-emerald" style="flex:1;padding:0.58rem;" ${canFinish() ? '' : 'disabled'}>
+                🎓 Complete Lab &amp; Export Single-Page PDF
+              </button>
+            </div>
+          </div>
+        `;
+        const sync5 = () => {
+          document.getElementById('btnCompleteLab').disabled = !canFinish();
+        };
+        document.getElementById('inpS6Peaks').oninput = e => { labData.s6UnknownPeaks = e.target.value; sync5(); };
+        document.getElementById('inpS6Identity').oninput = e => { labData.s6UnknownIdentity = e.target.value; sync5(); };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 4; renderLabGuide(); };
+        document.getElementById('btnOpenSpecTab').onclick = () => switchRightTab('spectrum');
+        document.getElementById('btnCompleteLab').onclick = () => {
+          labData.completedStages.add(5);
+          renderStepPills();
+          openPdfReportModal();
+        };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    /* ============================================================================
+       9. SINGLE-PAGE US LETTER PDF COMPLETION REPORT GENERATOR
+       ============================================================================ */
+    function buildSinglePageReportHtml() {
+      const comp = SAMPLE_COMPOUNDS[simParams.compound];
+      const prep = PREP_METHODS[simParams.prepMethod];
+      const metrics = computeAcquisitionMetrics();
+
+      const statusBadge = labData.completedStages.size === 6
+        ? '<span style="background:#d1fae5;color:#064e3b;border:1px solid #065f46;padding:2px 6px;border-radius:4px;font-weight:800;">COMPLETED (6/6 STAGES)</span>'
+        : `<span style="background:#fef3c7;color:#92400e;border:1px solid #92400e;padding:2px 6px;border-radius:4px;font-weight:800;">IN PROGRESS (${labData.completedStages.size}/6 STAGES)</span>`;
+
+      const spectrumPreview = state.lastSpectrumSvg
+        ? `<div style="width:100%;height:126px;border:1px solid #cbd5e1;border-radius:4px;overflow:hidden;">${state.lastSpectrumSvg}</div>`
+        : `<div style="height:126px;display:flex;align-items:center;justify-content:center;border:1px dashed #9ca3af;font-size:8pt;color:#6b7280;">Open Sample &amp; Spectrum tab to capture FTIR trace</div>`;
+
+      const formatResponseText = val => {
+        const trimmed = String(val || '').trim();
+        return trimmed ? escapeHtml(trimmed) : '&nbsp;';
+      };
+
+      const unknownCombined = [
+        labData.s6UnknownPeaks ? `Diagnostic Peaks: ${labData.s6UnknownPeaks.trim()}` : '',
+        labData.s6UnknownIdentity ? `Structure Conclusion: ${labData.s6UnknownIdentity.trim()}` : ''
+      ].filter(Boolean).join('\n');
+
+      return `
+        <div class="letter-report-page" style="background:#ffffff;border:2px solid #111827;border-radius:8px;padding:11px 13px;color:#111827;min-height:10.05in;display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+          <div style="flex-shrink:0;">
+            <div class="pdf-header" style="border-bottom:2.5px solid #111827;padding-bottom:5px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:flex-end;">
+              <div>
+                <div style="font-size:12pt;font-weight:900;letter-spacing:-0.01em;">CHE320 Instrumental Analysis — Laboratory Completion Record</div>
+                <div style="font-size:8pt;color:#374151;margin-top:1px;">Module 2: FTIR Spectroscopy, Michelson Interferometry &amp; Sample Preparation</div>
+              </div>
+              <div style="text-align:right;font-size:7.6pt;">
+                <div>${statusBadge}</div>
+                <div style="margin-top:2px;color:#4b5563;">${new Date().toLocaleDateString()} &bull; US Letter Portrait</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.1fr 0.65fr 1.25fr;gap:6px;margin-bottom:6px;font-size:8pt;">
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:4px 7px;"><strong>Student Name:</strong> ${escapeHtml(labData.studentName || '______________________')}</div>
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:4px 7px;"><strong>Section:</strong> ${escapeHtml(labData.labSection || 'CHE320')}</div>
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:4px 7px;"><strong>Active Sample:</strong> ${escapeHtml(comp.name)}</div>
+            </div>
+
+            <div class="pdf-grid-2" style="display:grid;grid-template-columns:1.02fr 0.98fr;gap:8px;">
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:5px 8px;">
+                <div class="pdf-box-title" style="font-size:7.6pt;font-weight:800;text-transform:uppercase;color:#1e1b4b;border-bottom:1px solid #cbd5e1;padding-bottom:2px;margin-bottom:4px;">1. FTIR Instrument &amp; Acquisition Parameters</div>
+                <table class="pdf-table" style="width:100%;border-collapse:collapse;font-size:7.5pt;">
+                  <tbody>
+                    <tr><td style="border:1px solid #111827;padding:2px 5px;font-weight:700;background:#f3f4f6;">Sample Preparation</td><td style="border:1px solid #111827;padding:2px 5px;">${escapeHtml(prep.name)}</td></tr>
+                    <tr><td style="border:1px solid #111827;padding:2px 5px;font-weight:700;background:#f3f4f6;">Resolution &amp; Mirror Δx</td><td style="border:1px solid #111827;padding:2px 5px;">${simParams.resolutionCm1} cm⁻¹ (Δx = ${metrics.mirrorTravelMm.toFixed(2)} mm)</td></tr>
+                    <tr><td style="border:1px solid #111827;padding:2px 5px;font-weight:700;background:#f3f4f6;">Scans / Co-Averaged</td><td style="border:1px solid #111827;padding:2px 5px;">${simParams.numScans} queued / ${simParams.scansToAverage} avg (SNR ${metrics.snrFactor.toFixed(1)}×)</td></tr>
+                    <tr><td style="border:1px solid #111827;padding:2px 5px;font-weight:700;background:#f3f4f6;">Velocity &amp; Total Time</td><td style="border:1px solid #111827;padding:2px 5px;">${simParams.scanVelocityKHz} kHz He-Ne &bull; ${metrics.totalCollectionSec.toFixed(1)} s</td></tr>
+                    <tr><td style="border:1px solid #111827;padding:2px 5px;font-weight:700;background:#f3f4f6;">Detector &amp; Background</td><td style="border:1px solid #111827;padding:2px 5px;">${simParams.detectorType.toUpperCase()} &bull; ${simParams.backgroundCollected ? 'I₀ Ratioed' : 'No I₀ Blank'}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:5px 8px;">
+                <div class="pdf-box-title" style="font-size:7.6pt;font-weight:800;text-transform:uppercase;color:#1e1b4b;border-bottom:1px solid #cbd5e1;padding-bottom:2px;margin-bottom:4px;">2. Recorded Mid-IR Spectrum (4000–400 cm⁻¹)</div>
+                ${spectrumPreview}
+              </div>
+            </div>
+          </div>
+
+          <div class="pdf-responses-stack" style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+            <div class="pdf-response-card" style="flex:1 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                3A. FTIR Optical Architecture, Multiplex (Fellgett) &amp; He-Ne Laser (Connes) Principles
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:46px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText(labData.s1WhyInterferometer)}</div>
+            </div>
+
+            <div class="pdf-response-card" style="flex:1 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                3B. Michelson Interferometer Wave Superposition (Constructive/Destructive &amp; ZPD Centerburst)
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:46px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText(labData.s2ConstructiveDestructive)}</div>
+            </div>
+
+            <div class="pdf-response-card" style="flex:1 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                3C. Sample Preparation Rationale (KBr Pellets, Drop-Cast Films &amp; Sandwiched KBr Salt Plates)
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:46px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText(labData.s3SamplePrepRationale)}</div>
+            </div>
+
+            <div class="pdf-response-card" style="flex:1 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                3D. Instrumental Parameters: Spectral Resolution (Δν̃ vs. Mirror Δx), Scan Averaging (√N) &amp; Background I₀
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:54px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText([labData.s4ResolutionMirrorObs, labData.s5SnrTimeObs].filter(Boolean).join('\n'))}</div>
+            </div>
+
+            <div class="pdf-response-card" style="flex:1.15 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                3E. Unknown Compound X Diagnostic Band Assignments &amp; Structure Identification
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:58px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText(unknownCombined)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPdfReportModal() {
+      const html = buildSinglePageReportHtml();
+      document.getElementById('pdfModalPreviewBody').innerHTML = html;
+      document.getElementById('printReportSheet').innerHTML = html;
+      el.pdfPreviewModal.classList.remove('hidden');
+    }
+
+    function buildStandalonePrintableDocument(reportInnerHtml) {
+      const safeStudent = escapeHtml(labData.studentName.trim() || 'Student');
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CHE320 FTIR Lab Report - ${safeStudent}</title>
+  <style>
+    @page { size: letter portrait; margin: 0.42in; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      font-size: 9pt;
+    }
+    .print-toolbar {
+      max-width: 7.7in;
+      margin: 0 auto 12px auto;
+      padding: 10px 14px;
+      background: #1e1b4b;
+      color: #ffffff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .print-btn {
+      background: #34d399;
+      color: #064e3b;
+      border: 2px solid #111827;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .sheet-wrap { width: 7.66in; margin: 0 auto; }
+    .letter-report-page {
+      width: 100%;
+      min-height: 10.1in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; margin: 0; }
+      .no-print { display: none !important; }
+      .sheet-wrap { width: 100%; max-width: 100%; margin: 0; }
+      .letter-report-page {
+        min-height: 10.1in !important;
+        max-height: 10.14in !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar no-print">
+    <div><strong>CHE320 FTIR Lab Completion Report</strong> — Use your browser's Print dialog and select <em>"Save as PDF"</em>.</div>
+    <button class="print-btn" onclick="window.focus(); window.print();">🖨️ Print / Save as PDF</button>
+  </div>
+  <div class="sheet-wrap">${reportInnerHtml}</div>
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        try { window.focus(); window.print(); } catch (e) {}
+      }, 250);
+    });
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function downloadStandaloneReportFile() {
+      const reportInnerHtml = buildSinglePageReportHtml();
+      const fullDoc = buildStandalonePrintableDocument(reportInnerHtml);
+      const cleanName = (labData.studentName.trim() || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CHE320_FTIR_Lab_Report_${cleanName}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function launchPrintablePdfWindow() {
+      const reportInnerHtml = buildSinglePageReportHtml();
+      document.getElementById('printReportSheet').innerHTML = reportInnerHtml;
+      const fullDoc = buildStandalonePrintableDocument(reportInnerHtml);
+      let printWin = null;
+      try { printWin = window.open('', '_blank', 'width=920,height=1050'); } catch (e) { printWin = null; }
+      if (printWin && !printWin.closed) {
+        printWin.document.open();
+        printWin.document.write(fullDoc);
+        printWin.document.close();
+      } else {
+        try { window.print(); } catch (e) {}
+        downloadStandaloneReportFile();
+      }
+    }
+
+    /* ============================================================================
+       10. INSPECTOR, PORT LEGEND, PAN/ZOOM, SAVE/LOAD & EVENT LISTENERS
+       ============================================================================ */
+    function showDiagnostic(level, title, body) {
+      el.diagnosticBanner.classList.remove('hidden');
+      el.diagTitle.textContent = title;
+      el.diagBody.textContent = body;
+      el.diagBadge.textContent = level === 'error' ? 'ALERT' : 'INFO';
+      el.diagBadge.style.background = level === 'error' ? '#ffe4e6' : '#e0e7ff';
+      el.diagBadge.style.color = level === 'error' ? '#881337' : '#3730a3';
+    }
+    function hideDiagnostic() { el.diagnosticBanner.classList.add('hidden'); }
+
+    function setPowerState(on) {
+      state.isPoweredOn = on;
+      el.btnPowerToggle.classList.toggle('is-on', on);
+      el.powerLabel.textContent = on ? 'POWER: ON' : 'POWER: OFF';
+      syncMirrorAutoScanTimer();
+      renderBench();
+      if (state.activeRightTab === 'spectrum') renderSpectrumTab();
+    }
+
+    function openInspector(nodeUid) {
+      const node = BENCH_NODE_MAP[nodeUid];
+      if (!node) return;
+      document.getElementById('inspCategory').textContent = `${node.category} • ${node.badge}`;
+      document.getElementById('inspTitle').textContent = node.name;
+      document.getElementById('inspSvgBox').innerHTML = node.svg();
+      document.getElementById('inspDesc').textContent = node.desc;
+      document.getElementById('inspInputs').innerHTML = node.inputs.length === 0
+        ? '<span style="color:#6b7280;">None (Primary Source)</span>'
+        : node.inputs.map(p => {
+            const sig = SIGNAL_TYPES[p.signal];
+            return `<div style="display:flex;align-items:center;gap:6px;">${renderPortGlyph(sig.cat, sig.color, 14, sig.splitColor || null)}<span><b>${p.label}</b></span></div>`;
+          }).join('');
+      document.getElementById('inspOutputs').innerHTML = node.outputs.length === 0
+        ? '<span style="color:#6b7280;">None (Final Readout)</span>'
+        : node.outputs.map(p => {
+            const sig = SIGNAL_TYPES[p.signal];
+            return `<div style="display:flex;align-items:center;gap:6px;">${renderPortGlyph(sig.cat, sig.color, 14, sig.splitColor || null)}<span><b>${p.label}</b></span></div>`;
+          }).join('');
+
+      const jumpBtn = document.getElementById('btnInspJumpAction');
+      if (node.interactiveTab) {
+        jumpBtn.classList.remove('hidden');
+        jumpBtn.onclick = () => {
+          el.inspectorModal.classList.add('hidden');
+          switchRightTab(node.interactiveTab);
+        };
+      } else {
+        jumpBtn.classList.add('hidden');
+      }
+      el.inspectorModal.classList.remove('hidden');
+    }
+
+    function openPortLegend() {
+      const shapesHtml = Object.entries(PORT_SHAPES).map(([cat, info]) =>
+        `<div style="display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb;">
+          ${renderPortGlyph(cat, cat === 'EM' ? '#7C3AED' : '#334155', 18, cat === 'EM' ? '#FACC15' : null)}
+          <span style="font-weight:700;">${info.label}</span>
+        </div>`
+      ).join('');
+      const sigsHtml = Object.values(SIGNAL_TYPES).map(s =>
+        `<div style="display:flex;align-items:center;gap:7px;font-size:0.72rem;">
+          ${renderPortGlyph(s.cat, s.color, 15, s.splitColor || null)}<span>${s.name}</span>
+        </div>`
+      ).join('');
+      document.getElementById('portLegendContent').innerHTML = `
+        <div><div style="font-weight:800;text-transform:uppercase;font-size:0.68rem;color:#4b5563;margin-bottom:6px;">1. Port Geometric Shapes</div><div style="display:grid;grid-template-columns:1fr;gap:5px;">${shapesHtml}</div></div>
+        <div><div style="font-weight:800;text-transform:uppercase;font-size:0.68rem;color:#4b5563;margin-bottom:6px;">2. FTIR Optical &amp; Electronic Signal Codes</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${sigsHtml}</div></div>
+      `;
+      el.portLegendModal.classList.remove('hidden');
+    }
+
+    function initCanvasPanZoom() {
+      let panning = false, startX = 0, startY = 0, origPanX = 0, origPanY = 0;
+      el.canvasViewport.addEventListener('pointerdown', e => {
+        if (e.target.closest('.sketch-node') || e.target.closest('.zoom-controls') || e.target.closest('.bench-legend-hud')) return;
+        panning = true; startX = e.clientX; startY = e.clientY; origPanX = state.panX; origPanY = state.panY;
+        el.canvasViewport.setPointerCapture(e.pointerId);
+      });
+      el.canvasViewport.addEventListener('pointermove', e => {
+        if (!panning) return;
+        state.panX = Math.round(origPanX + (e.clientX - startX));
+        state.panY = Math.round(origPanY + (e.clientY - startY));
+        applyTransform();
+      });
+      const endPan = () => { panning = false; };
+      el.canvasViewport.addEventListener('pointerup', endPan);
+      el.canvasViewport.addEventListener('pointercancel', endPan);
+      el.canvasViewport.addEventListener('wheel', e => {
+        e.preventDefault();
+        state.zoom = Math.max(0.4, Math.min(1.5, +(state.zoom * (e.deltaY < 0 ? 1.08 : 0.92)).toFixed(2)));
+        applyTransform();
+      }, { passive: false });
+    }
+
+    function initEventListeners() {
+      const STORAGE_KEY = 'che320_ftir_autosave_v1';
+
+      function serializeLabSession() {
+        return {
+          module: 'CHE320_FTIR_LAB_2',
+          version: 1,
+          savedAt: new Date().toISOString(),
+          labData: {
+            studentName: labData.studentName,
+            labSection: labData.labSection,
+            currentStage: labData.currentStage,
+            completedStages: Array.from(labData.completedStages),
+            s1WhyInterferometer: labData.s1WhyInterferometer,
+            s2ConstructiveDestructive: labData.s2ConstructiveDestructive,
+            s3SamplePrepRationale: labData.s3SamplePrepRationale,
+            s4ResolutionMirrorObs: labData.s4ResolutionMirrorObs,
+            s5SnrTimeObs: labData.s5SnrTimeObs,
+            s6UnknownPeaks: labData.s6UnknownPeaks,
+            s6UnknownIdentity: labData.s6UnknownIdentity
+          },
+          simParams: { ...simParams }
+        };
+      }
+
+      function persistAutoSave() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeLabSession())); } catch (e) {}
+      }
+
+      function applyLoadedSession(payload, announce = true) {
+        if (!payload || !payload.labData) throw new Error('Invalid CHE320 FTIR lab save file format.');
+        const ld = payload.labData;
+        labData.studentName = String(ld.studentName || '');
+        labData.labSection = String(ld.labSection || 'CHE320-01');
+        labData.currentStage = Number.isInteger(ld.currentStage) ? Math.max(0, Math.min(5, ld.currentStage)) : 0;
+        labData.completedStages = new Set(Array.isArray(ld.completedStages) ? ld.completedStages : []);
+        labData.s1WhyInterferometer = String(ld.s1WhyInterferometer || '');
+        labData.s2ConstructiveDestructive = String(ld.s2ConstructiveDestructive || '');
+        labData.s3SamplePrepRationale = String(ld.s3SamplePrepRationale || '');
+        labData.s4ResolutionMirrorObs = String(ld.s4ResolutionMirrorObs || '');
+        labData.s5SnrTimeObs = String(ld.s5SnrTimeObs || '');
+        labData.s6UnknownPeaks = String(ld.s6UnknownPeaks || '');
+        labData.s6UnknownIdentity = String(ld.s6UnknownIdentity || '');
+
+        if (payload.simParams) {
+          Object.assign(simParams, payload.simParams);
+          simParams.autoScanMirror = false;
+        }
+        renderBench();
+        renderLabGuide();
+        if (state.activeRightTab === 'michelson') renderMichelsonTab();
+        if (state.activeRightTab === 'spectrum') renderSpectrumTab();
+        persistAutoSave();
+
+        if (announce) {
+          const who = labData.studentName.trim() || 'Student';
+          showDiagnostic('info', 'Progress Restored', `Loaded saved FTIR progress for ${who} (${labData.completedStages.size}/6 stages complete).`);
+        }
+      }
+
+      function exportProgressJsonFile() {
+        persistAutoSave();
+        const jsonStr = JSON.stringify(serializeLabSession(), null, 2);
+        const cleanName = (labData.studentName.trim() || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `CHE320_FTIR_Progress_${cleanName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showDiagnostic('info', 'Progress Saved (.json)', `Downloaded "${a.download}". Use "📂 Load Progress" anytime to resume.`);
+      }
+
+      const fileInputEl = document.getElementById('fileLoadProgress');
+      fileInputEl.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            applyLoadedSession(JSON.parse(String(ev.target.result || '')), true);
+          } catch (err) {
+            showDiagnostic('error', 'Could Not Load Save File', err.message || 'Please select a valid CHE320 FTIR .json progress file.');
+          } finally {
+            fileInputEl.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnSaveProgress').addEventListener('click', exportProgressJsonFile);
+      document.getElementById('btnLoadProgress').addEventListener('click', () => fileInputEl.click());
+      document.addEventListener('input', persistAutoSave);
+      document.addEventListener('click', persistAutoSave);
+
+      try {
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          const parsedCache = JSON.parse(cached);
+          if (parsedCache && parsedCache.labData && parsedCache.labData.studentName) {
+            applyLoadedSession(parsedCache, false);
+          }
+        }
+      } catch (e) {}
+
+      document.getElementById('btnPowerToggle').addEventListener('click', () => setPowerState(!state.isPoweredOn));
+      document.getElementById('btnOpenPdfReport').addEventListener('click', openPdfReportModal);
+      document.getElementById('btnClosePdfModal').addEventListener('click', () => el.pdfPreviewModal.classList.add('hidden'));
+      document.getElementById('btnClosePdfFooter').addEventListener('click', () => el.pdfPreviewModal.classList.add('hidden'));
+      document.getElementById('btnDownloadReportHtml').addEventListener('click', downloadStandaloneReportFile);
+      document.getElementById('btnTriggerPrintPdf').addEventListener('click', launchPrintablePdfWindow);
+
+      el.tabGuide.addEventListener('click', () => switchRightTab('guide'));
+      el.tabMichelson.addEventListener('click', () => switchRightTab('michelson'));
+      el.tabSpectrum.addEventListener('click', () => switchRightTab('spectrum'));
+
+      document.getElementById('btnPortLegend').addEventListener('click', openPortLegend);
+      document.getElementById('btnCloseLegend').addEventListener('click', () => el.portLegendModal.classList.add('hidden'));
+      document.getElementById('btnCloseInspector').addEventListener('click', () => el.inspectorModal.classList.add('hidden'));
+      document.getElementById('btnInspCloseFooter').addEventListener('click', () => el.inspectorModal.classList.add('hidden'));
+      document.getElementById('btnCloseDiagnostic').addEventListener('click', hideDiagnostic);
+
+      document.getElementById('btnCloseOverheadModal').addEventListener('click', closeOverheadWaveModal);
+      document.getElementById('btnCloseOverheadFooter').addEventListener('click', closeOverheadWaveModal);
+
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      if (btnFullscreen) {
+        btnFullscreen.addEventListener('click', async () => {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          if (isFs) {
+            try {
+              if (document.exitFullscreen) await document.exitFullscreen();
+              else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+            } catch (e) {}
+            return;
+          }
+          try {
+            if (document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen();
+              return;
+            } else if (document.documentElement.webkitRequestFullscreen) {
+              await document.documentElement.webkitRequestFullscreen();
+              return;
+            }
+          } catch (e) {}
+          const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+          window.open(URL.createObjectURL(blob), '_blank');
+        });
+      }
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => { state.zoom = Math.min(1.5, +(state.zoom + 0.1).toFixed(2)); applyTransform(); });
+      document.getElementById('btnZoomOut').addEventListener('click', () => { state.zoom = Math.max(0.4, +(state.zoom - 0.1).toFixed(2)); applyTransform(); });
+      document.getElementById('btnZoomReset').addEventListener('click', () => { state.zoom = 1; state.panX = 12; state.panY = 45; applyTransform(); });
+      document.getElementById('btnFitScreen').addEventListener('click', fitBenchToScreen);
+
+      document.getElementById('btnMobBench').addEventListener('click', () => el.labDrawer.classList.add('hidden'));
+      document.getElementById('btnMobGuide').addEventListener('click', () => { el.labDrawer.classList.remove('hidden'); switchRightTab('guide'); });
+      document.getElementById('btnMobMichelson').addEventListener('click', () => { el.labDrawer.classList.remove('hidden'); switchRightTab('michelson'); });
+      document.getElementById('btnMobSpectrum').addEventListener('click', () => { el.labDrawer.classList.remove('hidden'); switchRightTab('spectrum'); });
+      document.getElementById('btnMobPdf').addEventListener('click', openPdfReportModal);
+
+      [el.inspectorModal, el.portLegendModal, el.pdfPreviewModal, document.getElementById('overheadWaveModal')].forEach(b => {
+        if (b) {
+          b.addEventListener('click', e => {
+            if (e.target === b) {
+              if (b.id === 'overheadWaveModal') closeOverheadWaveModal();
+              else b.classList.add('hidden');
+            }
+          });
+        }
+      });
+    }
+
+    /* ============================================================================
+       11. TOP-DOWN OVERHEAD MICHELSON INTERFEROMETER WAVE ANIMATION ENGINE
+       ============================================================================ */
+    const ovhState = {
+      isOpen: false,
+      isPlaying: true,
+      mirrorXUm: 0.0,
+      dir: 1,
+      cm1: 1715,
+      speed: 1.0,
+      phaseTime: 0,
+      rafId: null,
+      lastTs: 0
+    };
+
+    function openOverheadWaveModal() {
+      const modal = document.getElementById('overheadWaveModal');
+      modal.classList.remove('hidden');
+      ovhState.isOpen = true;
+      ovhState.isPlaying = true;
+      ovhState.lastTs = performance.now();
+
+      const btnPlay = document.getElementById('btnOvhPlayPause');
+      const sliderMirror = document.getElementById('ctrlOvhMirror');
+      const selCm1 = document.getElementById('ctrlOvhCm1');
+      const selSpeed = document.getElementById('ctrlOvhSpeed');
+
+      btnPlay.textContent = '⏸ Pause Autoplay';
+      btnPlay.className = 'btn btn-emerald';
+
+      btnPlay.onclick = () => {
+        ovhState.isPlaying = !ovhState.isPlaying;
+        btnPlay.textContent = ovhState.isPlaying ? '⏸ Pause Autoplay' : '▶ Autoplay Mirror';
+        btnPlay.className = ovhState.isPlaying ? 'btn btn-emerald' : 'btn btn-amber';
+      };
+
+      document.getElementById('btnOvhConstructive').onclick = () => {
+        ovhState.isPlaying = false;
+        btnPlay.textContent = '▶ Autoplay Mirror';
+        btnPlay.className = 'btn btn-amber';
+        ovhState.mirrorXUm = 0.0;
+        sliderMirror.value = 0;
+        drawOverheadWaveFrame();
+      };
+
+      document.getElementById('btnOvhDestructive').onclick = () => {
+        ovhState.isPlaying = false;
+        btnPlay.textContent = '▶ Autoplay Mirror';
+        btnPlay.className = 'btn btn-amber';
+        const lambdaUm = 10000 / ovhState.cm1;
+        ovhState.mirrorXUm = Math.round((lambdaUm / 4) * 100) / 100;
+        sliderMirror.value = ovhState.mirrorXUm;
+        drawOverheadWaveFrame();
+      };
+
+      sliderMirror.oninput = e => {
+        ovhState.isPlaying = false;
+        btnPlay.textContent = '▶ Autoplay Mirror';
+        btnPlay.className = 'btn btn-amber';
+        ovhState.mirrorXUm = parseFloat(e.target.value);
+        drawOverheadWaveFrame();
+      };
+
+      selCm1.onchange = e => {
+        ovhState.cm1 = parseInt(e.target.value, 10);
+        drawOverheadWaveFrame();
+      };
+
+      selSpeed.onchange = e => {
+        ovhState.speed = parseFloat(e.target.value);
+      };
+
+      if (!ovhState.rafId) {
+        ovhState.rafId = requestAnimationFrame(stepOverheadAnimation);
+      }
+    }
+
+    function closeOverheadWaveModal() {
+      ovhState.isOpen = false;
+      document.getElementById('overheadWaveModal').classList.add('hidden');
+      if (ovhState.rafId) {
+        cancelAnimationFrame(ovhState.rafId);
+        ovhState.rafId = null;
+      }
+    }
+
+    function stepOverheadAnimation(ts) {
+      if (!ovhState.isOpen) { ovhState.rafId = null; return; }
+      const dt = Math.min(0.05, (ts - ovhState.lastTs) / 1000);
+      ovhState.lastTs = ts;
+
+      ovhState.phaseTime += dt * 7.5 * ovhState.speed;
+      if (ovhState.isPlaying) {
+        ovhState.mirrorXUm += ovhState.dir * dt * 2.4 * ovhState.speed;
+        if (ovhState.mirrorXUm >= 10) { ovhState.mirrorXUm = 10; ovhState.dir = -1; }
+        if (ovhState.mirrorXUm <= -10) { ovhState.mirrorXUm = -10; ovhState.dir = 1; }
+        const sliderMirror = document.getElementById('ctrlOvhMirror');
+        if (sliderMirror) sliderMirror.value = ovhState.mirrorXUm.toFixed(2);
+      }
+
+      drawOverheadWaveFrame();
+      ovhState.rafId = requestAnimationFrame(stepOverheadAnimation);
+    }
+
+    function drawTransverseWave(ctx, x1, y1, x2, y2, amp, kFreq, phaseOffset, color, lineWidth = 2.4) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ux = dx / len;
+      const uy = dy / len;
+      const nx = -uy;
+      const ny = ux;
+
+      ctx.save();
+      ctx.beginPath();
+      const steps = Math.max(24, Math.floor(len / 2.2));
+      for (let i = 0; i <= steps; i++) {
+        const dist = (len * i) / steps;
+        const offset = amp * Math.sin(kFreq * dist - phaseOffset);
+        const px = x1 + ux * dist + nx * offset;
+        const py = y1 + uy * dist + ny * offset;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawOverheadWaveFrame() {
+      const canvas = document.getElementById('overheadWaveCanvas');
+      if (!canvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cssW = canvas.clientWidth || 680;
+      const cssH = canvas.clientHeight || 320;
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = 20; gx < cssW; gx += 28) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cssH); ctx.stroke();
+      }
+      for (let gy = 20; gy < cssH; gy += 28) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cssW, gy); ctx.stroke();
+      }
+
+      const cx = Math.round(cssW * 0.48);
+      const cy = Math.round(cssH * 0.52);
+      const srcX = Math.round(cssW * 0.13);
+      const fixedY = Math.round(cssH * 0.14);
+      const detY = Math.round(cssH * 0.88);
+      const baseRightX = Math.round(cssW * 0.77);
+      const shiftPx = (ovhState.mirrorXUm / 10) * Math.round(cssW * 0.08);
+      const movingX = baseRightX + shiftPx;
+
+      const lambdaUm = 10000 / ovhState.cm1;
+      const opdUm = 2 * ovhState.mirrorXUm;
+      const deltaPhi = (2 * Math.PI * opdUm) / lambdaUm;
+      const kVisual = 0.095 * (ovhState.cm1 / 1715);
+      const tPhase = ovhState.phaseTime;
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(srcX, cy); ctx.lineTo(movingX, cy);
+      ctx.moveTo(cx, fixedY); ctx.lineTo(cx, detY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawTransverseWave(ctx, srcX + 26, cy, cx, cy, 11, kVisual, tPhase, '#facc15', 2.4);
+
+      const lenFixed = cy - fixedY;
+      drawTransverseWave(ctx, cx - 5, cy, cx - 5, fixedY + 6, 8.5, kVisual, tPhase - kVisual * (cx - srcX), '#38bdf8', 2.0);
+      drawTransverseWave(ctx, cx + 5, fixedY + 6, cx + 5, cy, 8.5, kVisual, tPhase - kVisual * (cx - srcX + lenFixed), '#0284c7', 2.0);
+
+      const lenMoving = movingX - cx;
+      drawTransverseWave(ctx, cx, cy - 5, movingX - 6, cy - 5, 8.5, kVisual, tPhase - kVisual * (cx - srcX), '#f87171', 2.0);
+      drawTransverseWave(ctx, movingX - 6, cy + 5, cx, cy + 5, 8.5, kVisual, tPhase - kVisual * (cx - srcX + lenMoving) - deltaPhi, '#ef4444', 2.0);
+
+      const cosHalf = Math.cos(deltaPhi / 2);
+      const resultantAmp = Math.abs(cosHalf) * 16.5;
+      const normIntensity = Math.pow(cosHalf, 2);
+      const outColor = normIntensity > 0.75 ? '#34d399' : normIntensity < 0.2 ? '#f43f5e' : '#c084fc';
+      drawTransverseWave(ctx, cx, cy, cx, detY - 18, Math.max(1.2, resultantAmp), kVisual, tPhase - deltaPhi / 2, outColor, 3.0);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(srcX - 18, cy - 22, 36, 44, 6);
+      else ctx.rect(srcX - 18, cy - 22, 36, 44);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SiC IR', srcX, cy - 2);
+      ctx.fillText('Source', srcX, cy + 10);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(cx - 34, fixedY - 6, 68, 10);
+      ctx.strokeRect(cx - 34, fixedY - 6, 68, 10);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('Fixed Mirror (M₁)', cx, fixedY - 13);
+
+      ctx.fillStyle = '#f87171';
+      ctx.fillRect(movingX - 5, cy - 34, 10, 68);
+      ctx.strokeRect(movingX - 5, cy - 34, 10, 68);
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText('Moving Mirror (M₂)', movingX + 4, cy - 42);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText(`◄── x = ${ovhState.mirrorXUm.toFixed(2)} µm ──►`, baseRightX + 4, cy + 48);
+
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, cy + 26);
+      ctx.lineTo(cx + 26, cy - 26);
+      ctx.stroke();
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('45° KBr/Ge', cx - 22, cy - 16);
+      ctx.fillText('Beamsplitter', cx - 22, cy - 4);
+
+      ctx.fillStyle = normIntensity > 0.6 ? '#10b981' : '#334155';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(cx - 38, detY - 16, 76, 28, 6);
+      else ctx.rect(cx - 38, detY - 16, 76, 28);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText(`IR Detector (${Math.round(normIntensity * 100)}%)`, cx, detY + 2);
+
+      ctx.restore();
+
+      const opdEl = document.getElementById('ovhOpdVal');
+      const stateEl = document.getElementById('ovhPhaseState');
+      const intEl = document.getElementById('ovhIntensityVal');
+      const lblEl = document.getElementById('ovhMirrorLabel');
+      if (opdEl) opdEl.textContent = `x = ${ovhState.mirrorXUm.toFixed(2)} µm | δ = ${opdUm.toFixed(2)} µm`;
+      if (lblEl) lblEl.textContent = `${ovhState.mirrorXUm.toFixed(2)} µm`;
+      if (intEl) intEl.textContent = `${(normIntensity * 100).toFixed(1)}% Intensity`;
+      if (stateEl) {
+        if (normIntensity > 0.88) {
+          stateEl.textContent = 'Constructive (δ ≈ nλ)';
+          stateEl.style.color = '#065f46';
+        } else if (normIntensity < 0.12) {
+          stateEl.textContent = 'Destructive (δ ≈ (n+½)λ)';
+          stateEl.style.color = '#be123c';
+        } else {
+          stateEl.textContent = 'Partial Superposition';
+          stateEl.style.color = '#92400e';
+        }
+      }
+    }
+
+    function bootstrap() {
+      initCanvasPanZoom();
+      initEventListeners();
+      renderBench();
+      renderLabGuide();
+      setTimeout(fitBenchToScreen, 40);
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

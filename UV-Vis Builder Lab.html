@@ -1,0 +1,3350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CHE320 Lab Module 1: UV-Vis Spectrophotometry</title>
+  <style>
+    :root {
+      --bg-app: #f4f4f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fafaf7;
+      --bg-amber: #fef3c7;
+      --bg-emerald: #d1fae5;
+      --bg-indigo: #e0e7ff;
+      --bg-rose: #ffe4e6;
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --border: #111827;
+      --shadow-sm: 2px 2px 0px #111827;
+      --shadow-md: 4px 4px 0px #111827;
+      --shadow-lg: 6px 6px 0px #111827;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-sketch: "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* TOP TOOLBAR */
+    .topbar {
+      padding: max(0.35rem, env(safe-area-inset-top)) 0.65rem 0.4rem 0.65rem;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 0.45rem;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+    .topbar::-webkit-scrollbar { display: none; }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: var(--font-sketch);
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .app-subtitle {
+      margin: 1px 0 0 0;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.38rem;
+      flex-shrink: 0;
+      padding-right: 0.3rem;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.38rem 0.6rem;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28rem;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--border); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-amber { background: var(--bg-amber); }
+    .btn-amber:hover:not(:disabled) { background: #fde68a; }
+    .btn-emerald { background: #6ee7b7; }
+    .btn-emerald:hover:not(:disabled) { background: #34d399; }
+    .btn-indigo { background: var(--bg-indigo); }
+    .btn-indigo:hover:not(:disabled) { background: #c7d2fe; }
+    .btn-rose { background: var(--bg-rose); color: #881337; }
+    .btn-rose:hover:not(:disabled) { background: #fecdd3; }
+    .btn-muted { background: #f3f4f6; }
+
+    .btn-power { background: #e5e7eb; padding: 0.38rem 0.7rem; }
+    .btn-power.is-on { background: #34d399; color: #064e3b; }
+    .power-led {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #6b7280; border: 1.5px solid var(--border);
+      display: inline-block; flex-shrink: 0;
+    }
+    .btn-power.is-on .power-led { background: #10b981; box-shadow: 0 0 6px #059669; }
+
+    /* GUIDED LAB STEPPER HEADER BAR */
+    .lab-stepper-bar {
+      background: #1e1b4b;
+      color: #ffffff;
+      border-bottom: 2px solid var(--border);
+      padding: 0.45rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+
+    .step-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .step-pills-row::-webkit-scrollbar { display: none; }
+
+    .step-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.08);
+      color: #c7d2fe;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .step-pill.active {
+      background: #fcd34d;
+      color: #111827;
+      border-color: #111827;
+    }
+    .step-pill.completed {
+      background: #10b981;
+      color: #064e3b;
+      border-color: #064e3b;
+    }
+    .step-pill.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .workspace-body {
+      position: relative;
+      flex: 1;
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* LEFT COMPONENT LIBRARY */
+    .palette-sidebar {
+      width: 280px;
+      background: var(--bg-surface);
+      border-right: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .panel-header {
+      padding: 0.5rem 0.65rem;
+      border-bottom: 2px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-sketch);
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .panel-sub {
+      margin: 2px 0 0 0;
+      font-size: 0.66rem;
+      color: var(--ink-muted);
+    }
+
+    .palette-filters {
+      padding: 0.45rem 0.55rem;
+      border-bottom: 1.5px solid #e5e7eb;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      font-size: 0.78rem;
+      padding: 0.36rem 0.55rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 0.28rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .cat-pill {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 0.2rem 0.48rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-pill.active { background: var(--ink); color: #fff; }
+
+    .palette-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .palette-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.42rem 0.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    .palette-card:hover { background: #fffbeb; }
+
+    .palette-thumb {
+      width: 44px; height: 44px;
+      border: 1.5px solid #d1d5db;
+      border-radius: var(--radius-sm);
+      background: #fcfcf9;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; padding: 3px;
+    }
+
+    .palette-info { flex: 1; min-width: 0; }
+    .palette-name { font-weight: 700; font-size: 0.76rem; color: var(--ink); line-height: 1.2; }
+    .palette-meta { font-size: 0.64rem; color: var(--ink-muted); margin-top: 2px; display: flex; align-items: center; gap: 0.25rem; }
+
+    .info-btn {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 1.5px solid var(--border); background: #fef3c7;
+      font-weight: 800; font-size: 0.72rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    /* CENTER WORKBENCH CANVAS */
+    .canvas-viewport {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background-color: #fcfcf9;
+      background-image:
+        radial-gradient(#cbd5e1 1.1px, transparent 1.1px),
+        radial-gradient(#e2e8f0 1.1px, transparent 1.1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .canvas-world {
+      position: absolute;
+      top: 0; left: 0;
+      width: 3400px; height: 2600px;
+      transform-origin: 0 0;
+    }
+
+    .wire-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .nodes-layer { position: absolute; inset: 0; }
+
+    .sketch-node {
+      position: absolute;
+      width: 158px;
+      background: #ffffff;
+      border: 2.2px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 3px 3px 0px #111827;
+      display: flex;
+      flex-direction: column;
+      touch-action: none;
+      cursor: move;
+      z-index: 5;
+    }
+    .sketch-node.selected { box-shadow: 0 0 0 3px #f59e0b, 4px 4px 0px #111827; z-index: 8; }
+    .sketch-node.node-fault { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.45), 4px 4px 0px #111827; }
+
+    .node-fault-badge {
+      position: absolute; top: -11px; right: 6px;
+      background: #dc2626; color: #ffffff;
+      font-size: 0.58rem; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px;
+      border: 1.5px solid #111827;
+      z-index: 12; white-space: nowrap; pointer-events: none;
+    }
+
+    .inline-stepper {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: #fef3c7; border: 1.5px solid #111827;
+      border-radius: 999px; padding: 1px 4px; margin-top: 3px;
+      font-size: 0.6rem; font-weight: 800; color: #111827; z-index: 11;
+    }
+
+    .node-header {
+      padding: 4px 6px; border-bottom: 1.5px solid var(--border);
+      background: #fafaf7; border-radius: 10px 10px 0 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+    }
+
+    .node-title {
+      font-family: var(--font-sketch); font-size: 0.76rem; font-weight: 700;
+      line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+    }
+
+    .node-mini-btn {
+      width: 20px; height: 20px; border-radius: 5px;
+      border: 1px solid #9ca3af; background: #fff;
+      font-size: 0.65rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+    }
+    .node-mini-btn.del:hover { background: #ffe4e6; border-color: #be123c; color: #be123c; }
+
+    .node-body {
+      position: relative; padding: 6px 14px; min-height: 76px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+
+    .node-sketch-box { width: 72px; height: 62px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .node-subtag {
+      font-size: 0.6rem; font-weight: 700; color: var(--ink-muted);
+      background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 4px;
+      padding: 0px 4px; margin-top: 2px; max-width: 114px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .ports-col { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-evenly; z-index: 10; }
+    .ports-col.left { left: -18px; }
+    .ports-col.right { right: -18px; }
+
+    .port-hit {
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; touch-action: none; position: relative;
+    }
+    .port-glyph { transition: transform 0.12s ease; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .port-hit:hover .port-glyph, .port-hit.port-active .port-glyph { transform: scale(1.3); }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85); }
+      70% { box-shadow: 0 0 0 11px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+    .port-hit.port-active { border-radius: 50%; background: rgba(254, 243, 199, 0.75); animation: pulseRing 1.2s infinite; }
+    .port-hit.target-compatible { border-radius: 50%; background: rgba(209, 250, 229, 0.85); }
+    .port-hit.target-incompatible { opacity: 0.28; filter: grayscale(0.7); }
+    .port-hit.target-snapped { border-radius: 50%; background: rgba(52, 211, 153, 0.94); box-shadow: 0 0 0 4px #065f46; transform: scale(1.25); }
+
+    @keyframes beamFlow { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+    .wire-energized { stroke-dasharray: 10 8; animation: beamFlow 0.75s linear infinite; }
+
+    .watermark-wrap {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      padding: 1.25rem; pointer-events: none; z-index: 2;
+    }
+    .watermark-card {
+      max-width: 440px; background: rgba(255, 255, 255, 0.95);
+      border: 2px dashed #6b7280; border-radius: var(--radius-lg);
+      padding: 1.1rem 1.3rem; text-align: center; box-shadow: var(--shadow-sm);
+    }
+
+    .zoom-controls {
+      position: absolute; bottom: 0.75rem; right: 0.75rem;
+      background: #fff; border: 2px solid var(--border);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+      display: flex; overflow: hidden; z-index: 15;
+    }
+    .zoom-btn {
+      border: none; border-right: 1px solid #d1d5db; background: #fff;
+      padding: 0.35rem 0.55rem; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .zoom-btn:last-child { border-right: none; background: var(--bg-amber); }
+
+    .pending-wire-banner {
+      position: absolute; top: 0.65rem; left: 50%; transform: translateX(-50%);
+      background: #fde047; border: 2px solid var(--border); border-radius: var(--radius-md);
+      padding: 0.4rem 0.75rem; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.74rem; font-weight: 700; z-index: 20; white-space: nowrap;
+    }
+
+    .diagnostic-banner {
+      position: absolute; bottom: 3.3rem; left: 50%; transform: translateX(-50%);
+      width: 92%; max-width: 520px; background: #fff;
+      border: 2px solid var(--border); border-radius: var(--radius-lg);
+      padding: 0.7rem 0.85rem; box-shadow: var(--shadow-md);
+      z-index: 22; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem;
+    }
+    .diag-badge {
+      font-size: 0.64rem; font-weight: 800; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 5px; border: 1.5px solid var(--border); flex-shrink: 0;
+    }
+
+    /* RIGHT GUIDED LAB WORKBOOK & LIVE SIMULATOR DRAWER */
+    .lab-drawer {
+      width: 455px;
+      background: var(--bg-surface);
+      border-left: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 2px solid var(--border);
+      background: #f3f4f6;
+      flex-shrink: 0;
+    }
+
+    .drawer-tab {
+      padding: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-align: center;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--ink-muted);
+      border-bottom: 3px solid transparent;
+    }
+    .drawer-tab.active {
+      background: #ffffff;
+      color: var(--ink);
+      border-bottom-color: #4338ca;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    /* GUIDED LAB CARD & DECISION TRADE-OFF CARDS */
+    .stage-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .stage-kicker {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #4338ca;
+      letter-spacing: 0.04em;
+    }
+
+    .stage-heading {
+      margin: 0;
+      font-family: var(--font-sketch);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .stage-desc {
+      margin: 0;
+      font-size: 0.76rem;
+      line-height: 1.46;
+      color: #1f2937;
+    }
+
+    .choice-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .choice-card {
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.6rem;
+      background: #fafaf7;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: left;
+    }
+    .choice-card:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+    .choice-card.selected {
+      border-color: #111827;
+      background: #fef3c7;
+      box-shadow: 2px 2px 0px #111827;
+    }
+    .choice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 2px;
+      gap: 0.4rem;
+    }
+    .choice-tag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #111827;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .choice-rationale {
+      font-size: 0.7rem;
+      line-height: 1.38;
+      color: #374151;
+    }
+    .choice-pros-cons {
+      margin-top: 3px;
+      font-size: 0.66rem;
+      color: #1e1b4b;
+      font-weight: 600;
+    }
+
+    .checklist-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 0.52rem 0.62rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+      font-size: 0.73rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      line-height: 1.35;
+    }
+    .check-dot {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 1.5px solid #111827;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.62rem; font-weight: 900; flex-shrink: 0; margin-top: 1px;
+      background: #fff;
+    }
+    .check-dot.done { background: #34d399; color: #064e3b; }
+
+    .lab-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+    .lab-label {
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: #111827;
+    }
+    .lab-input, .lab-textarea, .lab-select {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      padding: 0.4rem 0.52rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+    }
+    .lab-textarea { resize: vertical; min-height: 54px; line-height: 1.38; }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+    }
+    .data-table th, .data-table td {
+      border: 1.5px solid #111827;
+      padding: 0.3rem 0.4rem;
+      text-align: center;
+    }
+    .data-table th { background: #fef3c7; font-family: var(--font-sans); font-weight: 800; }
+
+    /* SIMULATOR CONTROLS */
+    .sim-box {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+    .control-row { display: flex; flex-direction: column; gap: 0.2rem; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; }
+    .control-select, .control-range { width: 100%; }
+    .control-select { padding: 0.35rem 0.5rem; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.76rem; font-weight: 600; background: #fff; }
+
+    .readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .digital-meter { background: #111827; color: #34d399; border: 2px solid var(--border); border-radius: var(--radius-md); padding: 0.5rem 0.65rem; font-family: var(--font-mono); }
+    .metric-meter { background: var(--bg-amber); color: var(--ink); border: 2px solid var(--border); border-radius: var(--radius-md); padding: 0.5rem 0.65rem; }
+
+    .plot-card { background: #fff; border: 2px solid var(--border); border-radius: var(--radius-md); padding: 0.5rem; box-shadow: var(--shadow-sm); }
+    .plot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.72rem; font-weight: 700; }
+    .plot-svg-wrap { width: 100%; height: 220px; border: 1px solid #e5e7eb; border-radius: var(--radius-sm); background: #ffffff; overflow: hidden; }
+
+    .notes-card { background: #eef2ff; border: 1.5px solid #c7d2fe; border-radius: var(--radius-md); padding: 0.6rem; font-size: 0.73rem; line-height: 1.44; color: #1e1b4b; }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem; z-index: 60;
+    }
+    .modal-card {
+      background: #fff; border: 2.5px solid var(--border);
+      border-radius: var(--radius-lg); width: 100%; max-width: 520px;
+      max-height: 90dvh; display: flex; flex-direction: column;
+      box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .modal-header {
+      padding: 0.65rem 0.85rem; background: var(--bg-amber);
+      border-bottom: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .modal-title { margin: 0; font-family: var(--font-sketch); font-size: 1.18rem; font-weight: 700; }
+    .modal-body { padding: 0.9rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.8rem; }
+    .modal-footer { padding: 0.65rem 0.85rem; border-top: 2px solid var(--border); background: var(--bg-subtle); display: flex; justify-content: flex-end; gap: 0.5rem; }
+
+    .touch-ghost {
+      position: fixed; pointer-events: none; z-index: 80;
+      background: rgba(255, 255, 255, 0.96); border: 2px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.45rem 0.7rem;
+      box-shadow: var(--shadow-md); font-size: 0.75rem; font-weight: 700;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+
+    .mobile-nav { display: none; }
+    .mobile-only { display: none; }
+    .desktop-only { display: inline-flex; }
+
+    @media (max-width: 860px) {
+      .desktop-only { display: none !important; }
+      .mobile-only { display: inline-flex; }
+      .palette-sidebar, .lab-drawer {
+        position: fixed; inset: 0; width: 100vw !important; height: 100dvh; z-index: 45; border: none;
+      }
+      .zoom-controls { display: none; }
+      .mobile-nav {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.3rem; background: var(--bg-surface); border-top: 2px solid var(--border);
+        padding: 0.45rem 0.45rem calc(max(0.45rem, env(safe-area-inset-bottom)) + 56px) 0.45rem;
+        z-index: 30; flex-shrink: 0;
+      }
+      .mobile-nav .btn { width: 100%; padding: 0.5rem 0.2rem; font-size: 0.7rem; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* ========================================================================
+       SINGLE-PAGE PRINT / PDF LAB REPORT SHEET (@media print)
+       ======================================================================== */
+    #printReportSheet { display: none; }
+
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0.42in;
+      }
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 9pt !important;
+      }
+      .app-shell, .modal-backdrop, .touch-ghost {
+        display: none !important;
+      }
+      #printReportSheet {
+        display: block !important;
+        width: 100%;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .letter-report-page {
+        width: 100%;
+        min-height: 10.1in;
+        max-height: 10.14in;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        border: 2px solid #111827 !important;
+        border-radius: 6px !important;
+        padding: 10px 12px !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid;
+      }
+      .pdf-header {
+        border-bottom: 2.5px solid #111827;
+        padding-bottom: 5px;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-shrink: 0;
+      }
+      .pdf-grid-2 {
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 8px;
+        margin-bottom: 6px;
+        flex-shrink: 0;
+      }
+      .pdf-box {
+        border: 1.5px solid #111827;
+        border-radius: 6px;
+        padding: 6px 8px;
+        background: #ffffff;
+      }
+      .pdf-box-title {
+        font-size: 8pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #1e1b4b;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 2px;
+        margin-bottom: 4px;
+      }
+      .pdf-responses-stack {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .pdf-response-card {
+        flex: 1 1 0;
+        border: 1.5px solid #111827;
+        border-radius: 5px;
+        padding: 5px 8px;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+      }
+      .pdf-response-prompt {
+        font-size: 7.7pt;
+        font-weight: 800;
+        color: #1e1b4b;
+        margin-bottom: 3px;
+        border-bottom: 1px dashed #cbd5e1;
+        padding-bottom: 2px;
+      }
+      .pdf-response-body {
+        flex: 1 1 auto;
+        min-height: 46px;
+        font-size: 8pt;
+        line-height: 1.38;
+        color: #111827;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 15px,
+          #e5e7eb 15px,
+          #e5e7eb 16px
+        );
+        padding-top: 1px;
+        white-space: pre-wrap;
+      }
+      .pdf-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 7.8pt;
+      }
+      .pdf-table th, .pdf-table td {
+        border: 1px solid #111827;
+        padding: 2.5px 5px;
+        text-align: left;
+      }
+      .pdf-table th { background: #f3f4f6; font-weight: 700; }
+    }
+  </style>
+</head>
+<body>
+  <input id="fileLoadProgress" type="file" accept=".json,application/json" class="hidden" />
+  <div class="app-shell">
+    <!-- TOP TOOLBAR -->
+    <header class="topbar">
+      <div class="brand-group">
+        <button id="btnTogglePalette" class="btn btn-amber" title="Toggle Component Library">Library</button>
+        <div>
+          <h1 class="app-title">CHE320 Lab Module 1: UV-Vis Spectrophotometry</h1>
+          <p class="app-subtitle desktop-only">Trade-Off Driven Instrument Architecture, Signal Flow &amp; Quantitative Beer-Lambert Analysis</p>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btnSaveProgress" class="btn btn-emerald" title="Download Save File (.json) to Resume Later">💾 Save Progress</button>
+        <button id="btnLoadProgress" class="btn btn-indigo" title="Reload Previously Saved Progress (.json)">📂 Load Progress</button>
+        <button id="btnOpenLabGuide" class="btn btn-muted" title="Open Step-by-Step Design Guide">📋 Design Guide</button>
+        <button id="btnTidyCanvas" class="btn btn-muted" title="Auto-Arrange Blocks Left-to-Right">✨ Tidy</button>
+        <button id="btnPortLegend" class="btn btn-amber" title="View Port Shapes & Signal Colors">Port Key</button>
+        <button id="btnFullscreen" class="btn btn-muted" title="Expand Full Screen">⛶ Full Screen</button>
+        <button id="btnClearCanvas" class="btn btn-rose" title="Clear Workbench">Clear</button>
+        <button id="btnPowerToggle" class="btn btn-power" title="Power On / Off Instrument">
+          <span class="power-led"></span>
+          <span id="powerLabel">POWER: OFF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 6-STAGE LAB PROGRESS STRIP -->
+    <div class="lab-stepper-bar">
+      <div class="step-pills-row" id="stepPillsRow"></div>
+      <div style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
+        <span id="studentHeaderTag" style="font-size:0.7rem;color:#fcd34d;font-weight:700;">Student: Not Entered</span>
+        <button id="btnOpenPdfReport" class="btn btn-emerald" style="padding:0.26rem 0.55rem;font-size:0.7rem;">📄 PDF Report</button>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace-body">
+      <!-- LEFT COMPONENT LIBRARY -->
+      <aside id="paletteSidebar" class="palette-sidebar">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Component Library</h2>
+            <p class="panel-sub">Build any valid UV-Vis architecture</p>
+          </div>
+          <button id="btnClosePalette" class="btn mobile-only">Done</button>
+        </div>
+
+        <div class="palette-filters">
+          <input id="paletteSearch" type="search" class="search-input" placeholder="Search lamps, gratings, slits, PMT..." />
+          <div id="categoryPills" class="cat-pills"></div>
+        </div>
+
+        <div id="paletteList" class="palette-list"></div>
+      </aside>
+
+      <!-- CENTER INTERACTIVE WORKBENCH -->
+      <main id="canvasViewport" class="canvas-viewport">
+        <div id="canvasWorld" class="canvas-world">
+          <svg id="wireSvg" class="wire-svg">
+            <g id="wiresGroup"></g>
+            <path id="tempWirePath" d="" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,4" class="hidden" />
+          </svg>
+          <div id="nodesLayer" class="nodes-layer"></div>
+        </div>
+
+        <div id="emptyWatermark" class="watermark-wrap">
+          <div class="watermark-card">
+            <h2 style="margin:0 0 0.4rem 0;font-family:var(--font-sketch);font-size:1.3rem;">UV-Vis Instrument Design Bench</h2>
+            <p style="margin:0;font-size:0.76rem;line-height:1.48;color:var(--ink-muted);">
+              Evaluate the trade-off cards in the <strong>Design Guide</strong> on the right, pick the subsystem architecture that fits your analytical goal, and wire any physically valid UV-Vis configuration!
+            </p>
+          </div>
+        </div>
+
+        <div id="pendingWireBanner" class="pending-wire-banner hidden">
+          <span id="pendingWireText">Tap a compatible input port to connect...</span>
+          <button id="btnCancelWire" class="btn" style="padding:0.2rem 0.45rem;font-size:0.68rem;">Cancel</button>
+        </div>
+
+        <div id="diagnosticBanner" class="diagnostic-banner hidden">
+          <div style="display:flex;align-items:flex-start;gap:0.55rem;">
+            <span id="diagBadge" class="diag-badge">STATUS</span>
+            <div>
+              <div id="diagTitle" style="font-weight:800;font-size:0.8rem;"></div>
+              <div id="diagBody" style="font-size:0.73rem;color:#374151;margin-top:2px;line-height:1.4;"></div>
+            </div>
+          </div>
+          <button id="btnCloseDiagnostic" class="btn" style="padding:0.2rem 0.45rem;">✕</button>
+        </div>
+
+        <div class="zoom-controls">
+          <button id="btnZoomOut" class="zoom-btn" title="Zoom Out">&minus;</button>
+          <button id="btnZoomReset" class="zoom-btn" title="Reset Zoom">100%</button>
+          <button id="btnZoomIn" class="zoom-btn" title="Zoom In">+</button>
+          <button id="btnTidyDesktop" class="zoom-btn" title="Auto-Arrange" style="background:#e0e7ff;">Tidy</button>
+          <button id="btnFitScreen" class="zoom-btn" title="Fit to Screen">Fit</button>
+        </div>
+      </main>
+
+      <!-- RIGHT GUIDED MODULE + LIVE UV-VIS SIMULATOR -->
+      <aside id="labDrawer" class="lab-drawer">
+        <div class="drawer-tabs">
+          <button id="tabGuide" class="drawer-tab active">📋 Design Choices &amp; Steps</button>
+          <button id="tabSimulator" class="drawer-tab">📈 Live Instrument &amp; Plot</button>
+        </div>
+
+        <!-- TAB 1: STEP-BY-STEP TRADE-OFF LAB MODULE -->
+        <div id="paneGuide" class="drawer-body"></div>
+
+        <!-- TAB 2: LIVE INSTRUMENT CONTROLS & SPECTRUM -->
+        <div id="paneSimulator" class="drawer-body hidden">
+          <div id="simOfflineNotice" class="stage-card" style="background:#fef3c7;">
+            <div class="stage-kicker" style="color:#92400e;">Instrument Standby</div>
+            <p class="stage-desc">
+              Complete your optical &amp; electronic wiring on the workbench, then click <strong>POWER: ON</strong> in the top bar to energize your custom spectrophotometer and evaluate its live performance.
+            </p>
+          </div>
+
+          <div id="simActiveContent" class="hidden" style="display:flex;flex-direction:column;gap:0.65rem;">
+            <div id="simControlsBox" class="sim-box"></div>
+
+            <div class="readout-grid">
+              <div class="digital-meter">
+                <span style="font-size:0.6rem;text-transform:uppercase;color:#9ca3af;display:block;">Digital Readout</span>
+                <span id="simDigitalVal" style="font-size:0.96rem;font-weight:800;">0.000 AU</span>
+              </div>
+              <div class="metric-meter">
+                <span style="font-size:0.6rem;text-transform:uppercase;color:#4b5563;font-weight:700;display:block;">Build Profile</span>
+                <span id="simMetricVal" style="font-size:0.72rem;font-weight:800;display:block;margin-top:2px;">Ready</span>
+              </div>
+            </div>
+
+            <div class="plot-card">
+              <div class="plot-header">
+                <span id="plotTitleLabel">UV-Vis Spectrum (A vs. λ)</span>
+                <span style="font-family:var(--font-mono);font-size:0.65rem;color:#6b7280;">200–750 nm</span>
+              </div>
+              <div id="plotSvgWrap" class="plot-svg-wrap"></div>
+            </div>
+
+            <div id="simNotesBox" class="notes-card"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- MOBILE NAV -->
+    <nav class="mobile-nav" style="grid-template-columns: repeat(5, minmax(0, 1fr));">
+      <button id="btnMobLibrary" class="btn btn-amber">Library</button>
+      <button id="btnMobGuide" class="btn btn-indigo">Steps</button>
+      <button id="btnMobSim" class="btn btn-emerald">Plotter</button>
+      <button id="btnMobSaveLoad" class="btn">💾 Save/Load</button>
+      <button id="btnMobPdf" class="btn">📄 PDF</button>
+    </nav>
+  </div>
+
+  <div id="touchDragGhost" class="touch-ghost hidden"></div>
+
+  <!-- COMPONENT INSPECTOR MODAL -->
+  <div id="inspectorModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="inspCategory" style="font-size:0.62rem;font-weight:800;text-transform:uppercase;color:#92400e;display:block;">Category</span>
+          <h3 id="inspTitle" class="modal-title">Component Name</h3>
+        </div>
+        <button id="btnCloseInspector" class="btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#fcfcf9;border:2px solid var(--border);border-radius:12px;padding:1rem;display:flex;justify-content:center;align-items:center;">
+          <div id="inspSvgBox" style="width:128px;height:110px;display:flex;align-items:center;justify-content:center;"></div>
+        </div>
+        <div>
+          <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:#6b7280;margin-bottom:3px;">Physical Principle &amp; Analytical Trade-Offs</div>
+          <p id="inspDesc" style="margin:0;line-height:1.5;color:#1f2937;"></p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;">
+          <div style="background:#f9fafb;border:1.5px solid #d1d5db;border-radius:10px;padding:0.55rem;">
+            <div style="font-size:0.65rem;font-weight:800;text-transform:uppercase;color:#4b5563;margin-bottom:0.35rem;">Input Ports</div>
+            <div id="inspInputs" style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.74rem;"></div>
+          </div>
+          <div style="background:#f9fafb;border:1.5px solid #d1d5db;border-radius:10px;padding:0.55rem;">
+            <div style="font-size:0.65rem;font-weight:800;text-transform:uppercase;color:#4b5563;margin-bottom:0.35rem;">Output Ports</div>
+            <div id="inspOutputs" style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.74rem;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnInspAction" class="btn btn-emerald" style="width:100%;padding:0.55rem;">Add to Workbench</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORT LEGEND MODAL -->
+  <div id="portLegendModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Port Shape &amp; Signal Color Key</h3>
+        <button id="btnCloseLegend" class="btn">✕</button>
+      </div>
+      <div id="portLegendContent" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- PDF REPORT PREVIEW & PRINT MODAL -->
+  <div id="pdfPreviewModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-header" style="background:var(--bg-emerald);">
+        <div>
+          <h3 class="modal-title">📄 Single-Page Lab Completion Report (PDF Export)</h3>
+          <span style="font-size:0.68rem;color:#065f46;">Review your custom instrument architecture, rationale &amp; assay results, then click Print/Save PDF</span>
+        </div>
+        <button id="btnClosePdfModal" class="btn">✕</button>
+      </div>
+      <div class="modal-body" id="pdfModalPreviewBody" style="background:#f3f4f6;"></div>
+      <div class="modal-footer" style="flex-wrap:wrap;">
+        <button id="btnClosePdfFooter" class="btn btn-muted">Back to Lab</button>
+        <button id="btnDownloadReportHtml" class="btn btn-indigo">⬇️ Download Report File (.html)</button>
+        <button id="btnTriggerPrintPdf" class="btn btn-emerald">🖨️ Save / Print Single-Page PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDICATED SINGLE-PAGE PRINT CONTAINER (@media print) -->
+  <div id="printReportSheet"></div>
+
+  <script>
+    /* ============================================================================
+       1. PORT & SIGNAL DEFINITIONS
+       ============================================================================ */
+    const PORT_SHAPES = {
+      EM:        { shape: 'square',   label: 'Square — EM Radiation (Split-Fill = Continuum • Solid = Monochromatic/Line)' },
+      ELEC:      { shape: 'cross',    label: 'Cross — Electronic Signal (Voltage / Current)' },
+      NUM:       { shape: 'circle',   label: 'Circle — Numeric / Digital / Sync Signal' },
+      TITRATION: { shape: 'pentagon', label: 'Pentagon — Titration / Equilibrium Input' },
+      CHEM:      { shape: 'diamond',  label: 'Diamond — Chemical Sample / Mobile Phase' },
+      MECH:      { shape: 'star',     label: 'Star — Mechanical Pressure / Flow / Thermal' }
+    };
+
+    const SIGNAL_TYPES = {
+      UV_LIGHT:     { cat: 'EM', spectralMode: 'continuum', color: '#7C3AED', splitColor: '#FACC15', name: 'UV Continuum (190–400 nm) [Broadband]' },
+      VIS_LIGHT:    { cat: 'EM', spectralMode: 'continuum', color: '#7C3AED', splitColor: '#FACC15', name: 'Visible Continuum (350–2500 nm) [Broadband]' },
+      IR_LIGHT:     { cat: 'EM', spectralMode: 'continuum', color: '#7C3AED', splitColor: '#FACC15', name: 'Mid-IR Continuum (4000–400 cm⁻¹) [Broadband]' },
+      BROAD_LIGHT:  { cat: 'EM', spectralMode: 'continuum', color: '#7C3AED', splitColor: '#FACC15', name: 'Broadband Continuum EM Beam (Any Band)' },
+      MONO_LIGHT:   { cat: 'EM', spectralMode: 'line',      color: '#0284C7', splitColor: null,      name: 'Monochromatic Selected λ₀ (Narrowband)' },
+      SAMPLE_BEAM:  { cat: 'EM', spectralMode: 'line',      color: '#0369A1', splitColor: null,      name: 'Double-Beam Sample Arm (I)' },
+      REF_BEAM:     { cat: 'EM', spectralMode: 'line',      color: '#0D9488', splitColor: null,      name: 'Double-Beam Reference Arm (I₀)' },
+      FL_LIGHT:     { cat: 'EM', spectralMode: 'line',      color: '#10B981', splitColor: null,      name: '90° Stokes-Shifted Fluorescence' },
+      LASER_LIGHT:  { cat: 'EM', spectralMode: 'line',      color: '#16A34A', splitColor: null,      name: '532 nm Monochromatic Laser Line' },
+      HCL_LIGHT:    { cat: 'EM', spectralMode: 'line',      color: '#EA580C', splitColor: null,      name: 'Elemental Atomic Line Emission (HCL)' },
+      VOLTAGE:      { cat: 'ELEC', color: '#FF00CC', name: 'Analog Voltage Signal (V)' },
+      REF_VOLT:     { cat: 'ELEC', color: '#0891B2', name: 'Reference Channel Voltage (I₀)' },
+      CURRENT:      { cat: 'ELEC', color: '#333333', name: 'Detector / Faradaic Current' },
+      ANALOG_NUM:   { cat: 'NUM', color: '#FF0000', name: 'Analog Readout Signal' },
+      DIGITAL_NUM:  { cat: 'NUM', color: '#006633', name: 'Digital Data Stream (ADC)' },
+      REF_SYNC:     { cat: 'NUM', color: '#0000FF', name: 'Modulator Reference Sync (f_ref)' },
+      CHEM_SAMPLE:  { cat: 'CHEM', color: '#0891B2', name: 'Analyte Sample / Mixture' },
+      CARRIER_GAS:  { cat: 'CHEM', color: '#4F46E5', name: 'Inert Carrier Gas (He / N₂)' },
+      MOBILE_PHASE: { cat: 'CHEM', color: '#0284C7', name: 'HPLC Mobile Phase Solvent' },
+      ELUENT:       { cat: 'CHEM', color: '#059669', name: 'Separated Chromatographic Eluent' },
+      ALPHA_SPEC:   { cat: 'CHEM', color: '#7C3AED', name: 'Speciation Fractions & pH' },
+      PRESSURE:     { cat: 'MECH', color: '#111827', name: 'Hydraulic Clamp Pressure (tons)' },
+      HIGH_PRESS:   { cat: 'MECH', color: '#1D4ED8', name: 'High-Pressure Fluid Flow (bar)' },
+      TITR_PARAM:   { cat: 'TITRATION', color: '#B45309', name: 'Acid/Base Ka & Volume' }
+    };
+
+    function renderPortGlyph(category, color, size = 16, splitColor = null) {
+      const s = size, half = s / 2;
+      if (category === 'EM') {
+        if (splitColor) {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 20 20">
+            <polygon points="3,3 17,3 3,17" fill="${color}"/>
+            <polygon points="17,3 17,17 3,17" fill="${splitColor}"/>
+            <line x1="3" y1="17" x2="17" y2="3" stroke="#111827" stroke-width="1.1"/>
+            <rect x="3" y="3" width="14" height="14" fill="none" stroke="#111827" stroke-width="1.8"/>
+          </svg>`;
+        }
+        return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="${color}" stroke="#111827" stroke-width="1.8"/></svg>`;
+      }
+      if (category === 'ELEC') return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><path d="M7,2 H13 V7 H18 V13 H13 V18 H7 V13 H2 V7 H7 Z" fill="${color}" stroke="#111827" stroke-width="1.5"/></svg>`;
+      if (category === 'NUM') return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="${color}" stroke="#111827" stroke-width="1.8"/></svg>`;
+      if (category === 'TITRATION') return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><polygon points="10,2 18,8 15,18 5,18 2,8" fill="${color}" stroke="#111827" stroke-width="1.6"/></svg>`;
+      if (category === 'CHEM') return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><polygon points="10,2 18,10 10,18 2,10" fill="${color}" stroke="#111827" stroke-width="1.6"/></svg>`;
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 8.5 : 3.8;
+        const a = (Math.PI / 5) * i - Math.PI / 2;
+        pts.push(`${(half + r * Math.cos(a)).toFixed(1)},${(half + r * Math.sin(a)).toFixed(1)}`);
+      }
+      return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><polygon points="${pts.join(' ')}" fill="${color}" stroke="#111827" stroke-width="1.4"/></svg>`;
+    }
+
+    /* ============================================================================
+       2. SKETCH ARTWORK & COMPLETE COMPONENT LIBRARY
+       ============================================================================ */
+    const SKETCHES = {
+      bulbLamp: (label = 'D₂', glow = '#a855f7') => `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="27" y="51" width="26" height="12" rx="2" fill="#e5e7eb" stroke="#111827" stroke-width="2.2"/><line x1="27" y1="55" x2="53" y2="55" stroke="#111827" stroke-width="1.5"/><line x1="27" y1="59" x2="53" y2="59" stroke="#111827" stroke-width="1.5"/><path d="M29,51 C24,41 21,34 21,26 A19,19 0 1,1 59,26 C59,34 56,41 51,51 Z" fill="#fff" stroke="#111827" stroke-width="2.3"/><circle cx="40" cy="26" r="11" fill="${glow}" fill-opacity="0.22"/><path d="M35,51 L35,32 Q40,22 45,32 L45,51" fill="none" stroke="#111827" stroke-width="2"/><text x="40" y="24" text-anchor="middle" font-size="9.5" font-weight="800" fill="#111827">${label}</text></svg>`,
+      sourceCombiner: `<svg viewBox="0 0 80 72" width="100%" height="100%"><line x1="12" y1="22" x2="36" y2="36" stroke="#7e22ce" stroke-width="2.2"/><line x1="12" y1="50" x2="36" y2="36" stroke="#d97706" stroke-width="2.2"/><line x1="30" y1="46" x2="46" y2="26" stroke="#111827" stroke-width="3"/><line x1="38" y1="36" x2="68" y2="36" stroke="#0284c7" stroke-width="2.6"/><text x="42" y="16" text-anchor="middle" font-size="7.5" font-weight="800" fill="#111827">D₂ + W</text></svg>`,
+      irGlowbar: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="20" y="14" width="12" height="44" rx="3" fill="#fee2e2" stroke="#111827" stroke-width="2.3"/><line x1="26" y1="10" x2="26" y2="14" stroke="#111827" stroke-width="2.4"/><line x1="26" y1="58" x2="26" y2="62" stroke="#111827" stroke-width="2.4"/><path d="M37,22 Q43,19 49,22 T61,22" fill="none" stroke="#dc2626" stroke-width="2"/><path d="M37,36 Q43,33 49,36 T61,36" fill="none" stroke="#dc2626" stroke-width="2"/><path d="M37,50 Q43,47 49,50 T61,50" fill="none" stroke="#dc2626" stroke-width="2"/><text x="51" y="64" text-anchor="middle" font-size="8.5" font-weight="800" fill="#991b1b">IR</text></svg>`,
+      laser: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="10" y="23" width="44" height="26" rx="3" fill="#fff" stroke="#111827" stroke-width="2.3"/><rect x="54" y="29" width="6" height="14" fill="#111827"/><line x1="60" y1="36" x2="74" y2="36" stroke="#16a34a" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="9.5" font-weight="800" fill="#111827">532 nm</text></svg>`,
+      lens: `<svg viewBox="0 0 80 72" width="100%" height="100%"><path d="M40,10 Q54,36 40,62 Q26,36 40,10 Z" fill="#e0f2fe" stroke="#111827" stroke-width="2.3"/><line x1="12" y1="24" x2="32" y2="24" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/><line x1="12" y1="36" x2="29" y2="36" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/><line x1="12" y1="48" x2="32" y2="48" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/></svg>`,
+      slit: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="35" y="10" width="10" height="20" fill="#111827" rx="1"/><rect x="35" y="42" width="10" height="20" fill="#111827" rx="1"/><line x1="14" y1="36" x2="66" y2="36" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,2"/></svg>`,
+      staticGrating: `<svg viewBox="0 0 80 72" width="100%" height="100%"><line x1="34" y1="14" x2="34" y2="58" stroke="#111827" stroke-width="3"/><line x1="34" y1="19" x2="40" y2="16" stroke="#111827" stroke-width="1.8"/><line x1="34" y1="27" x2="40" y2="24" stroke="#111827" stroke-width="1.8"/><line x1="34" y1="36" x2="40" y2="33" stroke="#111827" stroke-width="1.8"/><line x1="34" y1="45" x2="40" y2="42" stroke="#111827" stroke-width="1.8"/><line x1="34" y1="53" x2="40" y2="50" stroke="#111827" stroke-width="1.8"/><line x1="10" y1="36" x2="33" y2="36" stroke="#111827" stroke-width="2"/><line x1="36" y1="32" x2="68" y2="16" stroke="#2563eb" stroke-width="1.9"/><line x1="36" y1="36" x2="69" y2="36" stroke="#16a34a" stroke-width="1.9"/><line x1="36" y1="40" x2="68" y2="56" stroke="#dc2626" stroke-width="1.9"/><text x="20" y="14" text-anchor="middle" font-size="7.5" font-weight="800" fill="#4b5563">FIXED</text></svg>`,
+      rotatingGrating: `<svg viewBox="0 0 80 72" width="100%" height="100%"><g transform="rotate(-18 40 36)"><line x1="40" y1="14" x2="40" y2="58" stroke="#111827" stroke-width="3"/><line x1="40" y1="20" x2="46" y2="17" stroke="#111827" stroke-width="1.8"/><line x1="40" y1="28" x2="46" y2="25" stroke="#111827" stroke-width="1.8"/><line x1="40" y1="36" x2="46" y2="33" stroke="#111827" stroke-width="1.8"/><line x1="40" y1="44" x2="46" y2="41" stroke="#111827" stroke-width="1.8"/><line x1="40" y1="52" x2="46" y2="49" stroke="#111827" stroke-width="1.8"/></g><circle cx="40" cy="36" r="3.5" fill="#f59e0b" stroke="#111827" stroke-width="1.5"/><path d="M25,16 A20,20 0 0,1 51,14" fill="none" stroke="#d97706" stroke-width="1.8"/><polygon points="53,15 48,11 49,17" fill="#d97706"/><line x1="42" y1="36" x2="70" y2="36" stroke="#0284c7" stroke-width="2.2"/><rect x="65" y="24" width="4" height="8" fill="#111827"/><rect x="65" y="40" width="4" height="8" fill="#111827"/></svg>`,
+      mirror: `<svg viewBox="0 0 80 72" width="100%" height="100%"><line x1="24" y1="52" x2="56" y2="20" stroke="#111827" stroke-width="3.2"/><line x1="28" y1="55" x2="32" y2="51" stroke="#64748b" stroke-width="1.6"/><line x1="36" y1="47" x2="40" y2="43" stroke="#64748b" stroke-width="1.6"/><line x1="44" y1="39" x2="48" y2="35" stroke="#64748b" stroke-width="1.6"/></svg>`,
+      chopper: `<svg viewBox="0 0 80 72" width="100%" height="100%"><circle cx="40" cy="36" r="22" fill="#fff" stroke="#111827" stroke-width="2.3"/><path d="M40,36 L40,14 A22,22 0 0,1 62,36 Z" fill="#111827"/><path d="M40,36 L40,58 A22,22 0 0,1 18,36 Z" fill="#111827"/><circle cx="40" cy="36" r="4" fill="#f59e0b" stroke="#111827" stroke-width="1.5"/><line x1="8" y1="36" x2="18" y2="36" stroke="#0284c7" stroke-width="2.2"/><line x1="60" y1="24" x2="73" y2="18" stroke="#0369a1" stroke-width="2.2"/><line x1="60" y1="48" x2="73" y2="54" stroke="#0d9488" stroke-width="2.2"/></svg>`,
+      cuvette: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="27" y="12" width="26" height="48" fill="#fff" stroke="#111827" stroke-width="2.3"/><rect x="28.5" y="27" width="23" height="31.5" fill="#bae6fd" fill-opacity="0.7"/><line x1="27" y1="27" x2="53" y2="27" stroke="#0284c7" stroke-width="1.6"/><text x="40" y="47" text-anchor="middle" font-size="8.5" font-weight="800" fill="#111827">1 cm</text></svg>`,
+      fluorCell: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="25" y="16" width="26" height="42" fill="#ecfdf5" stroke="#111827" stroke-width="2.3"/><line x1="8" y1="37" x2="25" y2="37" stroke="#0284c7" stroke-width="2.4"/><line x1="38" y1="37" x2="38" y2="68" stroke="#10b981" stroke-width="2.4"/><circle cx="38" cy="37" r="4" fill="#34d399" stroke="#111827" stroke-width="1.4"/><text x="58" y="34" font-size="8" font-weight="800" fill="#065f46">90°</text></svg>`,
+      atrCrystal: `<svg viewBox="0 0 80 72" width="100%" height="100%"><polygon points="18,46 62,46 52,30 28,30" fill="#fef3c7" stroke="#111827" stroke-width="2.2"/><ellipse cx="40" cy="24" rx="13" ry="5" fill="#a7f3d0" stroke="#111827" stroke-width="1.8"/><polyline points="12,56 23,46 32,31 40,45 48,31 57,46 68,56" fill="none" stroke="#dc2626" stroke-width="1.8"/></svg>`,
+      kbrPellet: `<svg viewBox="0 0 80 72" width="100%" height="100%"><ellipse cx="40" cy="36" rx="14" ry="22" fill="#f3f4f6" stroke="#111827" stroke-width="2.3"/><text x="40" y="39" text-anchor="middle" font-size="9" font-weight="800" fill="#111827">KBr</text></svg>`,
+      press: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="22" y="10" width="36" height="8" rx="2" fill="#111827"/><rect x="35" y="18" width="10" height="14" fill="#6b7280" stroke="#111827" stroke-width="1.8"/><rect x="26" y="32" width="28" height="8" rx="1" fill="#e5e7eb" stroke="#111827" stroke-width="2"/><rect x="22" y="54" width="36" height="8" rx="2" fill="#111827"/><text x="40" y="50" text-anchor="middle" font-size="8" font-weight="800" fill="#111827">10 TON</text></svg>`,
+      gasTank: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="27" y="20" width="26" height="42" rx="8" fill="#e0e7ff" stroke="#111827" stroke-width="2.3"/><rect x="35" y="11" width="10" height="9" fill="#9ca3af" stroke="#111827" stroke-width="1.8"/><text x="40" y="45" text-anchor="middle" font-size="10" font-weight="800" fill="#1e1b4b">He</text></svg>`,
+      bottle: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="25" y="24" width="30" height="38" rx="4" fill="#fff" stroke="#111827" stroke-width="2.3"/><rect x="33" y="13" width="14" height="11" fill="#0284c7" stroke="#111827" stroke-width="1.8"/><text x="40" y="53" text-anchor="middle" font-size="8" font-weight="800" fill="#111827">MeOH</text></svg>`,
+      column: (tag = 'HPLC') => `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="12" y="29" width="56" height="14" rx="4" fill="#fff" stroke="#111827" stroke-width="2.3"/><text x="40" y="39" text-anchor="middle" font-size="8.5" font-weight="800" fill="#111827">${tag}</text></svg>`,
+      detector: (label = 'PMT') => `<svg viewBox="0 0 80 72" width="100%" height="100%"><path d="M22,16 L46,16 C56,16 62,25 62,36 C62,47 56,56 46,56 L22,56 Z" fill="#fff" stroke="#111827" stroke-width="2.3"/><line x1="28" y1="22" x2="28" y2="50" stroke="#0284c7" stroke-width="2.4"/><text x="44" y="39" text-anchor="middle" font-size="9" font-weight="800" fill="#111827">${label}</text></svg>`,
+      pda: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="26" y="10" width="28" height="52" rx="3" fill="#fff" stroke="#111827" stroke-width="2.3"/><rect x="31" y="15" width="18" height="6" fill="#3b82f6" stroke="#111827" stroke-width="1.2"/><rect x="31" y="24" width="18" height="6" fill="#10b981" stroke="#111827" stroke-width="1.2"/><rect x="31" y="33" width="18" height="6" fill="#eab308" stroke="#111827" stroke-width="1.2"/><rect x="31" y="42" width="18" height="6" fill="#f97316" stroke="#111827" stroke-width="1.2"/><rect x="31" y="51" width="18" height="6" fill="#ef4444" stroke="#111827" stroke-width="1.2"/></svg>`,
+      boxUnit: (title = 'LOCK-IN', sub = '') => `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="12" y="16" width="56" height="40" rx="5" fill="#fff" stroke="#111827" stroke-width="2.3"/><text x="40" y="${sub ? '34' : '40'}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#111827">${title}</text>${sub ? `<text x="40" y="48" text-anchor="middle" font-size="7.5" font-weight="700" fill="#4b5563">${sub}</text>` : ''}</svg>`,
+      analogMeter: (norm = 0.25) => {
+        const clamped = Math.max(0, Math.min(1, Number.isFinite(norm) ? norm : 0.25));
+        const angle = -42 + clamped * 84;
+        const rad = ((angle - 90) * Math.PI) / 180;
+        const nx = (40 + 24 * Math.cos(rad)).toFixed(1);
+        const ny = (48 + 24 * Math.sin(rad)).toFixed(1);
+        return `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="12" y="12" width="56" height="48" rx="6" fill="#fff" stroke="#111827" stroke-width="2.3"/><path d="M22,42 A22,22 0 0,1 58,42" fill="none" stroke="#111827" stroke-width="1.8"/><line x1="40" y1="48" x2="${nx}" y2="${ny}" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="48" r="3" fill="#111827"/></svg>`;
+      },
+      digitalReadout: (valText = '0.000') => `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="10" y="18" width="60" height="36" rx="5" fill="#111827" stroke="#111827" stroke-width="2"/><text x="40" y="40" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#34d399">${valText}</text></svg>`,
+      chartRecorder: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="14" y="12" width="52" height="48" rx="4" fill="#fff" stroke="#111827" stroke-width="2.3"/><polyline points="18,44 26,43 32,27 38,44 46,42 52,20 58,43 62,43" fill="none" stroke="#dc2626" stroke-width="2.1"/></svg>`,
+      plotter: `<svg viewBox="0 0 80 72" width="100%" height="100%"><rect x="12" y="12" width="56" height="48" rx="5" fill="#fff" stroke="#111827" stroke-width="2.3"/><polyline points="20,48 20,20 20,48 60,48" fill="none" stroke="#111827" stroke-width="1.8"/><path d="M22,46 Q30,45 34,26 T46,45 Q52,32 58,46" fill="none" stroke="#2563eb" stroke-width="2.2"/></svg>`
+    };
+
+    const COMPONENTS = [
+      { id: 'deuterium_lamp', name: 'Deuterium (D₂) UV Lamp', category: 'Sources', badge: '190–400 nm UV', desc: 'Electrical discharge through D₂ gas produces continuous ultraviolet radiation (190–400 nm). Essential for high-energy π→π* and n→π* electronic transitions in conjugated organic chromophores, but outputs negligible visible light above 400 nm.', inputs: [], outputs: [{ id: 'out', signal: 'UV_LIGHT', label: 'UV Beam' }], svg: () => SKETCHES.bulbLamp('D₂', '#a855f7') },
+      { id: 'tungsten_lamp', name: 'Tungsten-Halogen Lamp', category: 'Sources', badge: '350–2500 nm Vis', desc: 'Incandescent blackbody filament emitting smooth continuous visible and near-IR light (350–2500 nm). Ideal for lower-energy d–d and charge-transfer transitions in colored solutions, but too weak below 350 nm for deep-UV assays.', inputs: [], outputs: [{ id: 'out', signal: 'VIS_LIGHT', label: 'Visible Beam' }], svg: () => SKETCHES.bulbLamp('W', '#f59e0b') },
+      { id: 'ir_globar', name: 'SiC Globar IR Source', category: 'Sources', badge: '4000–400 cm⁻¹ IR', desc: 'Heated silicon carbide rod (~1500 K) emitting mid-infrared radiation for vibrational FTIR spectroscopy—does not excite electronic UV-Vis transitions.', inputs: [], outputs: [{ id: 'out', signal: 'IR_LIGHT', label: 'Mid-IR Beam' }], svg: () => SKETCHES.irGlowbar },
+      { id: 'laser_532', name: '532 nm Diode Laser', category: 'Sources', badge: 'Single Line 532 nm', desc: 'Monochromatic 532 nm green laser—great for Raman excitation, but lacks broadband continuum emission needed to scan UV-Vis spectra.', inputs: [], outputs: [{ id: 'out', signal: 'LASER_LIGHT', label: '532 nm Laser' }], svg: () => SKETCHES.laser },
+      { id: 'hcl_lamp', name: 'Hollow Cathode Lamp (HCL)', category: 'Sources', badge: 'Atomic Line Source', desc: 'Narrow atomic line emitter for Flame AAS—cannot scan continuous molecular absorption bands.', inputs: [], outputs: [{ id: 'out', signal: 'HCL_LIGHT', label: 'Atomic Line' }], svg: () => SKETCHES.bulbLamp('HCL', '#ea580c') },
+
+      { id: 'source_combiner', name: 'Dual-Lamp Flip Mirror (D₂ + W)', category: 'Optics', badge: 'Full 190–2500 nm', desc: 'Motorized source-selector mirror aligning both a Deuterium (D₂) UV lamp and a Tungsten-Halogen (W) visible lamp onto a single co-linear optical axis. Because the grating equation (nλ = d(sin α + sin β)) depends strictly on a constant incidence angle α, both lamps must share the exact same optical path; the mirror flips between lamps around 350 nm.', inputs: [{ id: 'uv', signal: 'UV_LIGHT', acceptsCat: ['EM'], label: 'UV Lamp In' }, { id: 'vis', signal: 'VIS_LIGHT', acceptsCat: ['EM'], label: 'Vis Lamp In' }], outputs: [{ id: 'out', signal: 'BROAD_LIGHT', label: 'Full UV-Vis Beam' }], svg: () => SKETCHES.sourceCombiner },
+      { id: 'collimating_lens', name: 'Collimating Lens / Mirror', category: 'Optics', badge: 'Beam Shaping', desc: 'Quartz focusing/collimating optics gathering divergent lamp emission into parallel rays before the entrance slit or grating.', inputs: [{ id: 'in', signal: 'BROAD_LIGHT', acceptsCat: ['EM'], label: 'Divergent Light' }], outputs: [{ id: 'out', signal: 'BROAD_LIGHT', label: 'Collimated Beam' }], svg: () => SKETCHES.lens },
+      { id: 'mono_slit', name: 'Entrance / Exit Slit', category: 'Optics', badge: 'Bandpass Δλ Control', desc: 'Precision adjustable mechanical slit controlling spectral bandpass (Δλ) vs. optical throughput (S/N). Narrow slits resolve fine vibronic peaks; wide slits boost throughput.', inputs: [{ id: 'in', signal: 'BROAD_LIGHT', acceptsCat: ['EM'], label: 'Light In' }], outputs: [{ id: 'out', signal: 'BROAD_LIGHT', label: 'Slit Beam' }], svg: () => SKETCHES.slit },
+      { id: 'rotating_grating', name: 'Rotating Grating (Monochromator)', category: 'Optics', badge: 'High-Res Sequential λ₀', desc: 'Scanning diffraction grating rotating to pass one narrow wavelength band (λ₀) at a time through the exit slit to a PMT or Photodiode. Offers superior spectral resolution and low stray light.', inputs: [{ id: 'in', signal: 'BROAD_LIGHT', acceptsCat: ['EM'], label: 'Polychromatic In' }], outputs: [{ id: 'out', signal: 'MONO_LIGHT', label: 'Selected λ₀' }], svg: () => SKETCHES.rotatingGrating },
+      { id: 'static_grating', name: 'Static Diffraction Grating', category: 'Optics', badge: 'Polychromator Fan', desc: 'Stationary ruled grating dispersing all wavelengths simultaneously onto a Photodiode Array (PDA). Enables <10 ms full-spectrum capture with zero moving parts, at slightly lower spectral resolution.', inputs: [{ id: 'in', signal: 'BROAD_LIGHT', acceptsCat: ['EM'], label: 'Polychromatic In' }], outputs: [{ id: 'out', signal: 'BROAD_LIGHT', label: 'Dispersed Fan' }], svg: () => SKETCHES.staticGrating },
+      { id: 'moving_mirror', name: 'Michelson Moving Mirror', category: 'Optics', badge: 'FTIR Interferometer', desc: 'Scanning interferometer mirror used in Mid-IR FTIR spectroscopy.', inputs: [{ id: 'in', signal: 'IR_LIGHT', acceptsCat: ['EM'], label: 'Mid-IR In' }], outputs: [{ id: 'out', signal: 'IR_LIGHT', label: 'Interferogram' }], svg: () => SKETCHES.mirror },
+      { id: 'sector_chopper', name: 'Rotating Sector Mirror (Chopper)', category: 'Optics', badge: 'Double-Beam I / I₀', desc: 'Alternating mirrored/open rotating wheel splitting the light beam between Sample Cuvette (I) and Reference Blank Cuvette (I₀) to cancel lamp drift in real time.', inputs: [{ id: 'in', signal: 'MONO_LIGHT', acceptsCat: ['EM'], label: 'Light Beam In' }], outputs: [{ id: 'samp', signal: 'SAMPLE_BEAM', label: 'Sample Arm (I)' }, { id: 'ref', signal: 'REF_BEAM', label: 'Reference Arm (I₀)' }], svg: () => SKETCHES.chopper },
+      { id: 'log_ratio_amp', name: 'Double-Beam Log-Ratio Amp', category: 'Optics', badge: 'A = log₁₀(I₀ / I)', desc: 'Hardware/digital ratioing amplifier computing real-time drift-free absorbance A = log₁₀(I₀/I) from Sample (I) and Reference (I₀) channels.', inputs: [{ id: 'sig', signal: 'VOLTAGE', acceptsCat: ['ELEC', 'NUM'], label: 'Sample I' }, { id: 'ref', signal: 'REF_VOLT', acceptsCat: ['ELEC', 'NUM'], label: 'Reference I₀' }], outputs: [{ id: 'out', signal: 'DIGITAL_NUM', label: 'Ratio Abs (A)' }], svg: () => SKETCHES.boxUnit('I₀ / I') },
+
+      { id: 'cuvette', name: 'Quartz Sample Cuvette', category: 'Samples', badge: 'b = 1.00 cm (UV-Vis)', desc: 'UV-transparent fused-silica quartz cell (b = 1.00 cm) transmitting 190–2500 nm. Required for UV work because borosilicate glass absorbs strongly below 320 nm.', inputs: [{ id: 'in', signal: 'MONO_LIGHT', acceptsCat: ['EM'], label: 'Incident Light' }], outputs: [{ id: 'out', signal: 'MONO_LIGHT', label: 'Transmitted I' }], svg: () => SKETCHES.cuvette },
+      { id: 'ref_cuvette', name: 'Reference Blank Cuvette (I₀)', category: 'Samples', badge: 'Solvent Blank (I₀)', desc: 'Matched 1.00 cm quartz cuvette filled with pure solvent placed in the double-beam reference arm to subtract solvent absorption and lamp fluctuations.', inputs: [{ id: 'in', signal: 'REF_BEAM', acceptsCat: ['EM'], label: 'Reference Beam' }], outputs: [{ id: 'out', signal: 'REF_BEAM', label: 'Blank Beam I₀' }], svg: () => SKETCHES.cuvette },
+      { id: 'fluorescence_cell', name: '4-Sided Fluorescence Cuvette (90°)', category: 'Samples', badge: '90° Emission', desc: 'Collects Stokes-shifted molecular fluorescence at 90° relative to excitation.', inputs: [{ id: 'in', signal: 'MONO_LIGHT', acceptsCat: ['EM'], label: 'Excitation' }], outputs: [{ id: 'out', signal: 'FL_LIGHT', label: '90° Emission' }], svg: () => SKETCHES.fluorCell },
+      { id: 'atr_crystal', name: 'ATR Diamond Crystal', category: 'Samples', badge: 'IR Evanescent Wave', desc: 'Internal reflection element for Mid-IR spectroscopy (requires mechanical pressure).', inputs: [{ id: 'in', signal: 'IR_LIGHT', accepts: ['IR_LIGHT'], label: 'IR In' }, { id: 'press', signal: 'PRESSURE', accepts: ['PRESSURE'], label: 'Pressure' }], outputs: [{ id: 'out', signal: 'IR_LIGHT', label: 'Attenuated IR' }], svg: () => SKETCHES.atrCrystal },
+      { id: 'hydraulic_press', name: 'ATR Pressure Clamp / Press', category: 'Samples', badge: 'Mechanical Clamp', desc: 'Applies contact pressure for ATR-FTIR crystals or KBr pellets.', inputs: [], outputs: [{ id: 'out', signal: 'PRESSURE', label: 'Force / Pressure' }], svg: () => SKETCHES.press },
+      { id: 'kbr_pellet', name: 'KBr Transmission Pellet', category: 'Samples', badge: 'Mid-IR Solid Disc', desc: 'Pressed potassium bromide disc for solid transmission IR spectroscopy.', inputs: [{ id: 'in', signal: 'IR_LIGHT', accepts: ['IR_LIGHT'], label: 'IR In' }], outputs: [{ id: 'out', signal: 'IR_LIGHT', label: 'Transmitted IR' }], svg: () => SKETCHES.kbrPellet },
+
+      { id: 'carrier_gas', name: 'Carrier Gas Cylinder (He)', category: 'Separations', badge: 'GC Mobile Phase', desc: 'Helium carrier gas for Gas Chromatography (not used in UV-Vis).', inputs: [], outputs: [{ id: 'out', signal: 'CARRIER_GAS', label: 'He Flow' }], svg: () => SKETCHES.gasTank },
+      { id: 'solvent_reservoir', name: 'HPLC Solvent Reservoir', category: 'Separations', badge: 'HPLC Mobile Phase', desc: 'Solvent reservoir for Liquid Chromatography.', inputs: [], outputs: [{ id: 'out', signal: 'MOBILE_PHASE', label: 'Solvent' }], svg: () => SKETCHES.bottle },
+      { id: 'hplc_column', name: 'Reversed-Phase C18 Column', category: 'Separations', badge: 'HPLC Column', desc: 'Packed C18 stationary phase column for HPLC.', inputs: [{ id: 'in', signal: 'CHEM_SAMPLE', accepts: ['CHEM_SAMPLE'], label: 'Sample' }], outputs: [{ id: 'out', signal: 'ELUENT', label: 'Eluent' }], svg: () => SKETCHES.column('C18') },
+
+      { id: 'pmt_detector', name: 'Photomultiplier Tube (PMT)', category: 'Detectors', badge: '10⁶ Gain • Low Noise', desc: 'Vacuum phototube with cascading dynodes providing ~10⁶ internal electron amplification. Unmatched sensitivity in the UV and under narrow-slit, low-light conditions.', inputs: [{ id: 'in', signal: 'MONO_LIGHT', acceptsCat: ['EM'], label: 'UV-Vis Photons' }], outputs: [{ id: 'out', signal: 'VOLTAGE', label: 'Signal (V)' }], svg: () => SKETCHES.detector('PMT') },
+      { id: 'photodiode_det', name: 'Silicon Photodiode Detector', category: 'Detectors', badge: 'Solid-State • Wide Range', desc: 'Rugged, low-cost semiconductor PN-junction detector with high quantum efficiency in the Visible/NIR (350–1100 nm) and wide linear dynamic range, though lower gain than a PMT.', inputs: [{ id: 'in', signal: 'MONO_LIGHT', acceptsCat: ['EM'], label: 'Photons In' }], outputs: [{ id: 'out', signal: 'VOLTAGE', label: 'Signal (V)' }], svg: () => SKETCHES.detector('PD') },
+      { id: 'pda_detector', name: 'Photodiode Array (PDA / CCD)', category: 'Detectors', badge: 'Multichannel Array', desc: '1024-element linear diode array capturing all dispersed wavelengths simultaneously from a Static Diffraction Grating (ideal for fast kinetics or HPLC detection).', inputs: [{ id: 'in', signal: 'BROAD_LIGHT', acceptsCat: ['EM'], label: 'Dispersed Fan' }], outputs: [{ id: 'out', signal: 'DIGITAL_NUM', label: 'Full Spectrum' }], svg: () => SKETCHES.pda },
+      { id: 'ir_detector', name: 'DTGS / MCT Infrared Detector', category: 'Detectors', badge: 'Thermal Mid-IR', desc: 'Pyroelectric/semiconductor detector for Mid-IR radiation (blind to UV-Vis!).', inputs: [{ id: 'in', signal: 'IR_LIGHT', accepts: ['IR_LIGHT'], label: 'IR Beam' }], outputs: [{ id: 'out', signal: 'VOLTAGE', label: 'IR Signal (V)' }], svg: () => SKETCHES.detector('MCT') },
+      { id: 'fid_detector', name: 'Flame Ionization Detector (FID)', category: 'Detectors', badge: 'GC Hydrocarbon Det.', desc: 'GC flame detector (cannot detect light photons!).', inputs: [{ id: 'in', signal: 'ELUENT', accepts: ['ELUENT'], label: 'GC Eluent' }], outputs: [{ id: 'out', signal: 'CURRENT', label: 'FID Current' }], svg: () => SKETCHES.detector('FID') },
+
+      { id: 'ft_processor', name: 'Fourier Transform (FFT) Processor', category: 'Electronics', badge: 'FTIR Interferogram', desc: 'Converts FTIR interferograms into wavenumber spectra.', inputs: [{ id: 'in', signal: 'VOLTAGE', acceptsCat: ['ELEC'], label: 'Interferogram' }], outputs: [{ id: 'out', signal: 'DIGITAL_NUM', label: 'IR Spectrum' }], svg: () => SKETCHES.boxUnit('FFT', 'I(δ)→ν̃') },
+
+      { id: 'analog_meter', name: 'Analog Needle Meter', category: 'Readouts', badge: 'Moving-Coil Scale', desc: 'Direct-reading moving-coil panel meter displaying live Absorbance deflection.', inputs: [{ id: 'in', signal: 'ANALOG_NUM', acceptsCat: ['ELEC', 'NUM', 'CHEM'], label: 'Analog Signal' }], outputs: [{ id: 'out', signal: 'ANALOG_NUM', label: 'Recorder Out' }], svg: () => SKETCHES.analogMeter(0.25) },
+      { id: 'digital_readout', name: 'Digital Readout (ADC)', category: 'Readouts', badge: '24-bit A/D Display', desc: 'High-resolution 24-bit Analog-to-Digital Converter displaying numerical Absorbance (AU).', inputs: [{ id: 'in', signal: 'DIGITAL_NUM', acceptsCat: ['ELEC', 'NUM', 'CHEM'], label: 'Signal In' }], outputs: [{ id: 'out', signal: 'DIGITAL_NUM', label: 'Data Out' }], svg: () => SKETCHES.digitalReadout('0.000') },
+      { id: 'chart_recorder', name: 'Strip-Chart Recorder', category: 'Readouts', badge: 'Analog Pen Trace', desc: 'Motorized roll-paper ink-pen recorder.', inputs: [{ id: 'in', signal: 'ANALOG_NUM', acceptsCat: ['ELEC', 'NUM', 'CHEM'], label: 'Pen Drive In' }], outputs: [], svg: () => SKETCHES.chartRecorder },
+      { id: 'graph_plotter', name: 'Spectrum / Data Plotter', category: 'Readouts', badge: 'Interactive X-Y Plot', desc: 'Terminal workstation recorder plotting full UV-Vis spectra (Absorbance vs. λ).', inputs: [{ id: 'in', signal: 'DIGITAL_NUM', acceptsCat: ['ELEC', 'NUM', 'CHEM'], label: 'Processed Data' }], outputs: [], svg: () => SKETCHES.plotter }
+    ];
+
+    const COMPONENT_MAP = Object.fromEntries(COMPONENTS.map(c => [c.id, c]));
+
+    function getComponentSvg(comp, nodeUid = null) {
+      if (!comp) return '';
+      if (comp.id === 'analog_meter' && state.isPoweredOn && nodeUid && state.energizedNodes.has(nodeUid)) {
+        return SKETCHES.analogMeter(state.liveMeterNorm);
+      }
+      if (comp.id === 'digital_readout' && state.isPoweredOn && nodeUid && state.energizedNodes.has(nodeUid)) {
+        return SKETCHES.digitalReadout(state.liveMeterText);
+      }
+      return typeof comp.svg === 'function' ? comp.svg() : SKETCHES.boxUnit(comp.name.slice(0, 8));
+    }
+
+    /* ============================================================================
+       3. TRADE-OFF DRIVEN 6-STAGE UV-VIS LAB MODULE STATE
+       ============================================================================ */
+    const LAB_STAGES = [
+      { id: 0, short: '1. Sources', title: 'Stage 1: Radiation Source Trade-Offs' },
+      { id: 1, short: '2. Optics & Beam', title: 'Stage 2: Dispersion, Slits & Beam Geometry' },
+      { id: 2, short: '3. Detectors', title: 'Stage 3: Detector Selection & Power-On' },
+      { id: 3, short: '4. Trade-Off Test', title: 'Stage 4: Live Slit, Drift & Blank Experiment' },
+      { id: 4, short: '5. Quantify', title: 'Stage 5: Beer-Lambert Calibration & Unknown' },
+      { id: 5, short: '6. Evaluation', title: 'Stage 6: Architecture Critique & PDF Report' }
+    ];
+
+    const SOURCE_CHOICES = [
+      {
+        id: 'uv_d2',
+        title: 'Deuterium (D₂) UV Lamp (190–400 nm)',
+        tag: 'UV Region Only',
+        rationale: 'Continuous molecular D₂ emission covers 190–400 nm, suitable for conjugated organic chromophores absorbing in the ultraviolet.',
+        prosCons: 'Pro: High UV output • Con: Negligible visible emission >400 nm.'
+      },
+      {
+        id: 'vis_w',
+        title: 'Tungsten-Halogen Lamp (350–2500 nm)',
+        tag: 'Visible / NIR Region',
+        rationale: 'Smooth blackbody continuum across 350–2500 nm, suitable for colored transition-metal complexes and visible dyes.',
+        prosCons: 'Pro: Long life, ultra-stable Vis • Con: Weak below 350 nm.'
+      },
+      {
+        id: 'dual_d2_w',
+        title: 'Dual-Source (D₂ + W via Flip Mirror)',
+        tag: 'Full UV-Vis (200–750 nm)',
+        rationale: 'Combines both continuum lamps with a Dual-Lamp Flip Mirror to scan across both UV and Visible spectral regions seamlessly.',
+        prosCons: 'Pro: Full spectral coverage • Con: Added optical complexity & lamp switchover.'
+      }
+    ];
+
+    const OPTICS_CHOICES = [
+      {
+        id: 'single_mono',
+        title: 'Single-Beam + Rotating Grating Monochromator',
+        tag: 'High Res • Simple',
+        rationale: 'Sequential wavelength scanning with high spectral resolution and maximum optical throughput. Requires manual solvent blanking.',
+        prosCons: 'Pro: Simple, high throughput • Con: Sensitive to lamp drift over time.'
+      },
+      {
+        id: 'double_mono',
+        title: 'Double-Beam (Chopper + I₀) + Rotating Grating',
+        tag: 'Drift-Free • Research Grade',
+        rationale: 'Splits beam via Sector Chopper through Sample (I) and Reference Blank (I₀) into a Log-Ratio Amp (A = log₁₀ I₀/I).',
+        prosCons: 'Pro: Cancels lamp drift & solvent offset in real time • Con: ~50% light split.'
+      },
+      {
+        id: 'pda_poly',
+        title: 'Polychromator (Static Grating + PDA Array)',
+        tag: 'Fast Snapshot (<10 ms)',
+        rationale: 'Passes broadband light through the sample first, then disperses all wavelengths onto a 1024-element PDA simultaneously.',
+        prosCons: 'Pro: Instant full spectrum, no moving grating • Con: Slightly wider bandpass.'
+      }
+    ];
+
+    const DETECTOR_CHOICES = [
+      {
+        id: 'pmt',
+        title: 'Photomultiplier Tube (PMT)',
+        tag: '10⁶ Dynode Gain',
+        rationale: 'Cascading dynodes amplify single photons by ~10⁶, giving superior signal-to-noise in the UV and with narrow slits.',
+        prosCons: 'Pro: Highest sensitivity & UV response • Con: High-voltage power supply needed.'
+      },
+      {
+        id: 'photodiode',
+        title: 'Silicon Photodiode Detector',
+        tag: 'Rugged Solid-State',
+        rationale: 'Semiconductor detector with wide linear dynamic range and great Visible/NIR efficiency at lower cost.',
+        prosCons: 'Pro: Rugged, wide linearity • Con: Lower internal gain than PMT at low light.'
+      },
+      {
+        id: 'pda',
+        title: 'Photodiode Array (PDA / CCD)',
+        tag: 'Multichannel Array',
+        rationale: 'Pairs exclusively with a Static Diffraction Grating to capture all wavelengths simultaneously.',
+        prosCons: 'Pro: Sub-second full spectra • Con: Higher dark current than cooled PMT.'
+      }
+    ];
+
+    const labData = {
+      studentName: '',
+      labSection: 'CHE320-01',
+      currentStage: 0,
+      completedStages: new Set(),
+
+      chosenSource: 'uv_d2',
+      s1SourceRationale: '',
+
+      chosenOptics: 'double_mono',
+      s2OpticsRationale: '',
+
+      chosenDetector: 'pmt',
+      s3DetectorRationale: '',
+
+      s4SlitObs: '',
+      s4DriftBlankObs: '',
+
+      calTable: [
+        { conc: 0.10, abs: '' },
+        { conc: 0.25, abs: '' },
+        { conc: 0.50, abs: '' },
+        { conc: 0.75, abs: '' }
+      ],
+      unknownAbs: '',
+      unknownCalcConc: '',
+      molarAbsorptivity: '',
+
+      s6Limitation: '',
+      s6Conclusion: ''
+    };
+
+    const state = {
+      nodes: [],
+      wires: [],
+      selectedNodeUid: null,
+      selectedCategory: 'All',
+      searchQuery: '',
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      isPoweredOn: false,
+      pendingPort: null,
+      activeWireDrag: null,
+      activeRightTab: 'guide',
+      lastSimResult: null,
+      lastPlotSvg: '',
+      energizedNodes: new Set(),
+      energizedWires: new Set(),
+      faultNodes: new Map(),
+      liveMeterNorm: 0.25,
+      liveMeterText: '0.000'
+    };
+
+    const simParams = {
+      scanAvg: 4,
+      gratingAutoScan: false,
+      gratingScanDir: 1,
+      uvSample: 'caffeine',
+      uvConc: 0.25,
+      uvSlit: 1.0,
+      uvProbeNm: 273,
+      lampDriftPct: 16,
+      blankOffsetBaseline: 0
+    };
+
+    const UNKNOWN_SPECS = {
+      uv:  { analyteKey: 'caffeine', label: 'Caffeine', nm: 273, trueConc: 0.42, eps: 1.60, unit: 'mM' },
+      vis: { analyteKey: 'kmno4',    label: 'KMnO₄',    nm: 525, trueConc: 0.36, eps: 2.94, unit: 'mM' }
+    };
+
+    let gratingMotorTimer = null;
+    function syncGratingMotorTimer() {
+      const hasRotatingGrating = state.nodes.some(n => n.type === 'rotating_grating');
+      const shouldSpin = state.isPoweredOn && simParams.gratingAutoScan && hasRotatingGrating;
+      if (shouldSpin && !gratingMotorTimer) {
+        gratingMotorTimer = setInterval(() => {
+          if (!state.isPoweredOn || !simParams.gratingAutoScan) { syncGratingMotorTimer(); return; }
+          simParams.uvProbeNm += simParams.gratingScanDir * 6;
+          if (simParams.uvProbeNm >= 750) { simParams.uvProbeNm = 750; simParams.gratingScanDir = -1; }
+          if (simParams.uvProbeNm <= 200) { simParams.uvProbeNm = 200; simParams.gratingScanDir = 1; }
+          runSimulation();
+        }, 120);
+      } else if (!shouldSpin && gratingMotorTimer) {
+        clearInterval(gratingMotorTimer);
+        gratingMotorTimer = null;
+      }
+    }
+
+    const el = {
+      paletteSidebar: document.getElementById('paletteSidebar'),
+      paletteSearch: document.getElementById('paletteSearch'),
+      categoryPills: document.getElementById('categoryPills'),
+      paletteList: document.getElementById('paletteList'),
+      canvasViewport: document.getElementById('canvasViewport'),
+      canvasWorld: document.getElementById('canvasWorld'),
+      wireSvg: document.getElementById('wireSvg'),
+      wiresGroup: document.getElementById('wiresGroup'),
+      tempWirePath: document.getElementById('tempWirePath'),
+      nodesLayer: document.getElementById('nodesLayer'),
+      emptyWatermark: document.getElementById('emptyWatermark'),
+      pendingWireBanner: document.getElementById('pendingWireBanner'),
+      pendingWireText: document.getElementById('pendingWireText'),
+      diagnosticBanner: document.getElementById('diagnosticBanner'),
+      diagBadge: document.getElementById('diagBadge'),
+      diagTitle: document.getElementById('diagTitle'),
+      diagBody: document.getElementById('diagBody'),
+      labDrawer: document.getElementById('labDrawer'),
+      paneGuide: document.getElementById('paneGuide'),
+      paneSimulator: document.getElementById('paneSimulator'),
+      tabGuide: document.getElementById('tabGuide'),
+      tabSimulator: document.getElementById('tabSimulator'),
+      simOfflineNotice: document.getElementById('simOfflineNotice'),
+      simActiveContent: document.getElementById('simActiveContent'),
+      simControlsBox: document.getElementById('simControlsBox'),
+      simDigitalVal: document.getElementById('simDigitalVal'),
+      simMetricVal: document.getElementById('simMetricVal'),
+      plotTitleLabel: document.getElementById('plotTitleLabel'),
+      plotSvgWrap: document.getElementById('plotSvgWrap'),
+      simNotesBox: document.getElementById('simNotesBox'),
+      btnPowerToggle: document.getElementById('btnPowerToggle'),
+      powerLabel: document.getElementById('powerLabel'),
+      touchDragGhost: document.getElementById('touchDragGhost'),
+      inspectorModal: document.getElementById('inspectorModal'),
+      portLegendModal: document.getElementById('portLegendModal'),
+      pdfPreviewModal: document.getElementById('pdfPreviewModal'),
+      stepPillsRow: document.getElementById('stepPillsRow'),
+      studentHeaderTag: document.getElementById('studentHeaderTag')
+    };
+
+    /* ============================================================================
+       4. WORKBENCH & WIRING ENGINE
+       ============================================================================ */
+    function uid(prefix = 'n') { return `${prefix}_${Math.random().toString(36).slice(2, 8)}`; }
+
+    function applyTransform() {
+      el.canvasWorld.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+      const zr = document.getElementById('btnZoomReset');
+      if (zr) zr.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = el.canvasViewport.getBoundingClientRect();
+      return { x: (clientX - rect.left - state.panX) / state.zoom, y: (clientY - rect.top - state.panY) / state.zoom };
+    }
+
+    function getPortWorldCoords(node, side, portIndex, totalPorts) {
+      const nodeW = 158, headerH = 29, bodyH = 78;
+      const spacing = bodyH / (totalPorts + 1);
+      return { x: side === 'left' ? node.x : node.x + nodeW, y: node.y + headerH + spacing * (portIndex + 1) };
+    }
+
+    const DYNAMIC_OPTICAL_PASSTHROUGH = new Set([
+      'mono_slit',
+      'collimating_lens',
+      'cuvette',
+      'ref_cuvette'
+    ]);
+
+    function getEffectiveNodeSignal(nodeUid, portDef, side, visited = new Set()) {
+      if (!portDef) return 'BROAD_LIGHT';
+      if (visited.has(`${nodeUid}:${side}:${portDef.id}`)) return portDef.signal;
+      visited.add(`${nodeUid}:${side}:${portDef.id}`);
+
+      const node = state.nodes.find(n => n.uid === nodeUid);
+      if (!node || !DYNAMIC_OPTICAL_PASSTHROUGH.has(node.type)) return portDef.signal;
+
+      // Check incoming wire to this passive optical element
+      const incomingWire = state.wires.find(w => w.toNode === nodeUid);
+      if (!incomingWire) return portDef.signal;
+
+      const srcNode = state.nodes.find(n => n.uid === incomingWire.fromNode);
+      if (!srcNode) return portDef.signal;
+      const srcComp = COMPONENT_MAP[srcNode.type];
+      if (!srcComp) return portDef.signal;
+
+      const srcOutPort = srcComp.outputs.find(o => o.id === incomingWire.fromPort) || srcComp.outputs[0];
+      if (!srcOutPort) return portDef.signal;
+
+      return getEffectiveNodeSignal(srcNode.uid, srcOutPort, 'right', visited);
+    }
+
+    function arePortsCompatible(outSignalKey, inPortDef) {
+      const outSig = SIGNAL_TYPES[outSignalKey];
+      const inSig = SIGNAL_TYPES[inPortDef.signal];
+      if (!outSig || !inSig) return false;
+      if (inPortDef.accepts && Array.isArray(inPortDef.accepts)) return inPortDef.accepts.includes(outSignalKey);
+      if (inPortDef.acceptsCat && Array.isArray(inPortDef.acceptsCat)) return inPortDef.acceptsCat.includes(outSig.cat);
+      return outSig.cat === inSig.cat;
+    }
+
+    function renderPaletteCategories() {
+      const cats = ['All', 'Sources', 'Optics', 'Samples', 'Separations', 'Detectors', 'Electronics', 'Readouts'];
+      el.categoryPills.innerHTML = cats.map(c => `<button class="cat-pill ${state.selectedCategory === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('');
+      el.categoryPills.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => { state.selectedCategory = btn.dataset.cat; renderPaletteCategories(); renderPaletteList(); });
+      });
+    }
+
+    function renderPaletteList() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = COMPONENTS.filter(c => {
+        const matchCat = state.selectedCategory === 'All' || c.category === state.selectedCategory;
+        const matchQ = !q || c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.badge.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      el.paletteList.innerHTML = filtered.map(c => {
+        const outSig = c.outputs[0] ? SIGNAL_TYPES[c.outputs[0].signal] : (c.inputs[0] ? SIGNAL_TYPES[c.inputs[0].signal] : null);
+        const glyph = outSig ? renderPortGlyph(outSig.cat, outSig.color, 13, outSig.splitColor || null) : '';
+        return `
+          <div class="palette-card" data-comp-id="${c.id}" draggable="true">
+            <div class="palette-thumb">${getComponentSvg(c)}</div>
+            <div class="palette-info">
+              <div class="palette-name">${c.name}</div>
+              <div class="palette-meta">${glyph}<span>${c.badge}</span></div>
+            </div>
+            <button type="button" class="info-btn" data-inspect-id="${c.id}" title="Inspect Component">ⓘ</button>
+          </div>
+        `;
+      }).join('');
+
+      el.paletteList.querySelectorAll('.palette-card').forEach(card => {
+        const compId = card.dataset.compId;
+        const infoBtn = card.querySelector('.info-btn');
+        infoBtn.addEventListener('click', e => { e.stopPropagation(); openInspector(compId, true); });
+        card.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', compId));
+
+        let pressTimer = null, startX = 0, startY = 0, isDraggingTouch = false;
+        card.addEventListener('touchstart', e => {
+          if (e.target.closest('.info-btn')) return;
+          const t = e.touches[0]; startX = t.clientX; startY = t.clientY; isDraggingTouch = false;
+          pressTimer = setTimeout(() => { pressTimer = null; openInspector(compId, true); }, 450);
+        }, { passive: true });
+        card.addEventListener('touchmove', e => {
+          const t = e.touches[0];
+          if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10 && pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          if (Math.abs(t.clientX - startX) > 18 && Math.abs(t.clientX - startX) > Math.abs(t.clientY - startY)) {
+            isDraggingTouch = true;
+            const comp = COMPONENT_MAP[compId];
+            el.touchDragGhost.innerHTML = `<span style="width:22px;height:22px;display:inline-flex;">${getComponentSvg(comp)}</span><span>${comp.name}</span>`;
+            el.touchDragGhost.style.left = `${t.clientX + 12}px`;
+            el.touchDragGhost.style.top = `${t.clientY - 18}px`;
+            el.touchDragGhost.classList.remove('hidden');
+          }
+        }, { passive: true });
+        card.addEventListener('touchend', e => {
+          if (pressTimer) {
+            clearTimeout(pressTimer); pressTimer = null;
+            if (!isDraggingTouch && !e.target.closest('.info-btn')) {
+              placeComponentSmart(compId);
+              if (window.innerWidth < 860) el.paletteSidebar.classList.add('hidden');
+            }
+          }
+          if (isDraggingTouch) {
+            el.touchDragGhost.classList.add('hidden');
+            const t = e.changedTouches[0];
+            const vpRect = el.canvasViewport.getBoundingClientRect();
+            if (t.clientX >= vpRect.left && t.clientX <= vpRect.right && t.clientY >= vpRect.top && t.clientY <= vpRect.bottom) {
+              const pt = screenToWorld(t.clientX, t.clientY);
+              addNode(compId, Math.max(20, pt.x - 79), Math.max(20, pt.y - 48));
+              if (window.innerWidth < 860) el.paletteSidebar.classList.add('hidden');
+            }
+          }
+          isDraggingTouch = false;
+        });
+        card.addEventListener('click', e => {
+          if (e.target.closest('.info-btn') || e.pointerType === 'touch') return;
+          placeComponentSmart(compId);
+        });
+      });
+    }
+
+    function placeComponentSmart(compId) {
+      const vp = el.canvasViewport.getBoundingClientRect();
+      const basePt = screenToWorld(vp.left + vp.width * 0.42, vp.top + vp.height * 0.4);
+      const offset = (state.nodes.length % 7) * 28;
+      addNode(compId, Math.max(24, basePt.x - 75 + offset), Math.max(24, basePt.y - 45 + offset));
+    }
+
+    function addNode(compId, x, y) {
+      const node = { uid: uid('n'), type: compId, x: Math.round(x), y: Math.round(y) };
+      state.nodes.push(node);
+      state.selectedNodeUid = node.uid;
+      renderAll();
+      renderLabGuide();
+      if (state.isPoweredOn) runSimulation();
+      return node;
+    }
+
+    function deleteNode(nodeUid) {
+      state.nodes = state.nodes.filter(n => n.uid !== nodeUid);
+      state.wires = state.wires.filter(w => w.fromNode !== nodeUid && w.toNode !== nodeUid);
+      if (state.selectedNodeUid === nodeUid) state.selectedNodeUid = null;
+      if (state.pendingPort && state.pendingPort.nodeUid === nodeUid) cancelPendingWire();
+      renderAll();
+      renderLabGuide();
+      if (state.isPoweredOn) runSimulation();
+    }
+
+    function autoTidyLayout() {
+      if (state.nodes.length === 0) return;
+      const inDeg = new Map(state.nodes.map(n => [n.uid, 0]));
+      const adj = new Map(state.nodes.map(n => [n.uid, []]));
+      state.wires.forEach(w => {
+        if (adj.has(w.fromNode) && inDeg.has(w.toNode)) {
+          adj.get(w.fromNode).push(w.toNode);
+          inDeg.set(w.toNode, inDeg.get(w.toNode) + 1);
+        }
+      });
+      const rank = new Map();
+      const q = [];
+      state.nodes.forEach(n => { if (inDeg.get(n.uid) === 0) { rank.set(n.uid, 0); q.push(n.uid); } });
+      while (q.length > 0) {
+        const u = q.shift(), r = rank.get(u);
+        (adj.get(u) || []).forEach(v => {
+          rank.set(v, Math.max(rank.get(v) || 0, r + 1));
+          inDeg.set(v, inDeg.get(v) - 1);
+          if (inDeg.get(v) <= 0) q.push(v);
+        });
+      }
+      state.nodes.forEach(n => { if (!rank.has(n.uid)) rank.set(n.uid, 0); });
+      const columns = new Map();
+      state.nodes.forEach(n => {
+        const c = rank.get(n.uid);
+        if (!columns.has(c)) columns.set(c, []);
+        columns.get(c).push(n);
+      });
+      Array.from(columns.keys()).sort((a, b) => a - b).forEach(colIdx => {
+        const colNodes = columns.get(colIdx).sort((a, b) => a.y - b.y);
+        colNodes.forEach((n, rowIdx) => { n.x = 65 + colIdx * 200; n.y = 95 + rowIdx * 145; });
+      });
+      renderAll();
+      fitToScreen();
+    }
+
+    function renderAll() {
+      el.emptyWatermark.classList.toggle('hidden', state.nodes.length > 0);
+      renderNodes();
+      renderWires();
+    }
+
+    function renderNodes() {
+      el.nodesLayer.innerHTML = state.nodes.map(node => {
+        const comp = COMPONENT_MAP[node.type];
+        if (!comp) return '';
+        const isSelected = state.selectedNodeUid === node.uid;
+        const faultMsg = state.faultNodes.get(node.uid);
+
+        const inputsHtml = comp.inputs.map(inp => {
+          const sigKey = getEffectiveNodeSignal(node.uid, inp, 'left');
+          const sig = SIGNAL_TYPES[sigKey] || SIGNAL_TYPES[inp.signal];
+          const isPending = state.pendingPort && state.pendingPort.nodeUid === node.uid && state.pendingPort.portId === inp.id;
+          let targetClass = '';
+          if (state.pendingPort && state.pendingPort.side === 'right' && state.pendingPort.nodeUid !== node.uid) {
+            targetClass = arePortsCompatible(state.pendingPort.signal, inp) ? 'target-compatible' : 'target-incompatible';
+          }
+          return `<div class="port-hit ${isPending ? 'port-active' : ''} ${targetClass}" data-node-uid="${node.uid}" data-side="left" data-port-id="${inp.id}" data-signal="${sigKey}" title="Input: ${inp.label} (${sig.name})"><span class="port-glyph">${renderPortGlyph(sig.cat, sig.color, 15, sig.splitColor || null)}</span></div>`;
+        }).join('');
+
+        const outputsHtml = comp.outputs.map(out => {
+          const sigKey = getEffectiveNodeSignal(node.uid, out, 'right');
+          const sig = SIGNAL_TYPES[sigKey] || SIGNAL_TYPES[out.signal];
+          const isPending = state.pendingPort && state.pendingPort.nodeUid === node.uid && state.pendingPort.portId === out.id;
+          return `<div class="port-hit ${isPending ? 'port-active' : ''}" data-node-uid="${node.uid}" data-side="right" data-port-id="${out.id}" data-signal="${sigKey}" title="Output: ${out.label} (${sig.name})"><span class="port-glyph">${renderPortGlyph(sig.cat, sig.color, 15, sig.splitColor || null)}</span></div>`;
+        }).join('');
+
+        let liveSub = `<div class="node-subtag">${comp.badge}</div>`;
+        if (node.type === 'analog_meter' && state.isPoweredOn && state.energizedNodes.has(node.uid)) {
+          liveSub = `<div class="inline-stepper" style="background:#fee2e2;color:#7f1d1d;">Needle: ${state.liveMeterText}</div>`;
+        }
+
+        return `
+          <div class="sketch-node ${isSelected ? 'selected' : ''} ${faultMsg ? 'node-fault' : ''}" data-node-uid="${node.uid}" style="left:${node.x}px; top:${node.y}px;">
+            ${faultMsg ? `<div class="node-fault-badge">⚡ ${faultMsg}</div>` : ''}
+            <div class="node-header">
+              <span class="node-title" title="${comp.name}">${comp.name}</span>
+              <div style="display:flex;gap:2px;">
+                <button type="button" class="node-mini-btn info" data-action="info" title="Inspect">ⓘ</button>
+                <button type="button" class="node-mini-btn del" data-action="delete" title="Remove">✕</button>
+              </div>
+            </div>
+            <div class="node-body">
+              <div class="ports-col left">${inputsHtml}</div>
+              <div class="node-sketch-box">${getComponentSvg(comp, node.uid)}</div>
+              ${liveSub}
+              <div class="ports-col right">${outputsHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.nodesLayer.querySelectorAll('.sketch-node').forEach(nodeEl => {
+        const nodeUid = nodeEl.dataset.nodeUid;
+        const nodeObj = state.nodes.find(n => n.uid === nodeUid);
+
+        nodeEl.querySelector('[data-action="info"]').addEventListener('click', e => { e.stopPropagation(); openInspector(nodeObj.type, false); });
+        nodeEl.querySelector('[data-action="delete"]').addEventListener('click', e => { e.stopPropagation(); deleteNode(nodeUid); });
+
+        nodeEl.querySelectorAll('.port-hit').forEach(portEl => {
+          portEl.addEventListener('pointerdown', e => { e.stopPropagation(); handlePortPointerDown(e, portEl); });
+          portEl.addEventListener('click', e => { e.stopPropagation(); handlePortTap(portEl); });
+        });
+
+        let dragging = false, startClientX = 0, startClientY = 0, origX = 0, origY = 0, longPressTimer = null;
+        nodeEl.addEventListener('pointerdown', e => {
+          if (e.target.closest('.port-hit') || e.target.closest('.node-mini-btn')) return;
+          e.stopPropagation();
+          state.selectedNodeUid = nodeUid;
+          el.nodesLayer.querySelectorAll('.sketch-node').forEach(elN => elN.classList.toggle('selected', elN.dataset.nodeUid === nodeUid));
+          dragging = true; startClientX = e.clientX; startClientY = e.clientY; origX = nodeObj.x; origY = nodeObj.y;
+          nodeEl.setPointerCapture(e.pointerId);
+          longPressTimer = setTimeout(() => { longPressTimer = null; dragging = false; openInspector(nodeObj.type, false); }, 450);
+        });
+        nodeEl.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          const dx = (e.clientX - startClientX) / state.zoom, dy = (e.clientY - startClientY) / state.zoom;
+          if (Math.hypot(dx, dy) > 6 && longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+          nodeObj.x = Math.max(0, Math.round(origX + dx));
+          nodeObj.y = Math.max(0, Math.round(origY + dy));
+          nodeEl.style.left = `${nodeObj.x}px`; nodeEl.style.top = `${nodeObj.y}px`;
+          renderWires();
+        });
+        const endDrag = () => { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } dragging = false; };
+        nodeEl.addEventListener('pointerup', endDrag);
+        nodeEl.addEventListener('pointercancel', endDrag);
+      });
+    }
+
+    function renderWires() {
+      el.wiresGroup.innerHTML = state.wires.map((w, idx) => {
+        const fromNode = state.nodes.find(n => n.uid === w.fromNode);
+        const toNode = state.nodes.find(n => n.uid === w.toNode);
+        if (!fromNode || !toNode) return '';
+        const fromComp = COMPONENT_MAP[fromNode.type], toComp = COMPONENT_MAP[toNode.type];
+        const fromIdx = Math.max(0, fromComp.outputs.findIndex(o => o.id === w.fromPort));
+        const toIdx = Math.max(0, toComp.inputs.findIndex(i => i.id === w.toPort));
+        const p1 = getPortWorldCoords(fromNode, 'right', fromIdx, fromComp.outputs.length);
+        const p2 = getPortWorldCoords(toNode, 'left', toIdx, toComp.inputs.length);
+        const outPortDef = fromComp.outputs[fromIdx];
+        const effectiveSigKey = outPortDef ? getEffectiveNodeSignal(fromNode.uid, outPortDef, 'right') : 'VOLTAGE';
+        const sig = SIGNAL_TYPES[effectiveSigKey];
+        const color = sig ? sig.color : '#111827';
+        const splitColor = sig && sig.splitColor ? sig.splitColor : null;
+        const isEnergized = state.isPoweredOn && state.energizedWires.has(idx);
+        const dx = Math.max(45, Math.abs(p2.x - p1.x) * 0.45);
+        const d = `M ${p1.x} ${p1.y} C ${p1.x + dx} ${p1.y}, ${p2.x - dx} ${p2.y}, ${p2.x} ${p2.y}`;
+        const dualBaseOverlay = splitColor
+          ? `<path d="${d}" fill="none" stroke="${splitColor}" stroke-width="2.2" stroke-dasharray="7 7" stroke-linecap="round" opacity="${isEnergized ? '0.65' : '0.95'}" />`
+          : '';
+        const energizedOverlay = isEnergized
+          ? `<path class="wire-energized" d="${d}" fill="none" stroke="${splitColor || color}" stroke-width="3.6" stroke-linecap="round" />`
+          : '';
+        return `
+          <g class="wire-item" data-wire-idx="${idx}" style="pointer-events:auto;cursor:pointer;">
+            <path d="${d}" fill="none" stroke="transparent" stroke-width="18" />
+            <path d="${d}" fill="none" stroke="${color}" stroke-width="${isEnergized ? '3.8' : '3.4'}" stroke-linecap="round" opacity="${isEnergized ? '0.45' : '1'}" />
+            ${dualBaseOverlay}
+            ${energizedOverlay}
+          </g>
+        `;
+      }).join('');
+
+      el.wiresGroup.querySelectorAll('.wire-item').forEach(wg => {
+        wg.addEventListener('click', e => {
+          e.stopPropagation();
+          state.wires.splice(parseInt(wg.dataset.wireIdx, 10), 1);
+          renderWires();
+          renderLabGuide();
+          if (state.isPoweredOn) runSimulation();
+        });
+      });
+    }
+
+    function cancelPendingWire() {
+      state.pendingPort = null; state.activeWireDrag = null;
+      el.pendingWireBanner.classList.add('hidden');
+      el.tempWirePath.classList.add('hidden');
+      renderNodes();
+    }
+
+    function connectPorts(outNodeUid, outPortId, inNodeUid, inPortId) {
+      if (outNodeUid === inNodeUid) {
+        showDiagnostic('warning', 'Self-Loop Blocked', 'Cannot connect a component output back into its own input.');
+        return;
+      }
+      const outNode = state.nodes.find(n => n.uid === outNodeUid);
+      const inNode = state.nodes.find(n => n.uid === inNodeUid);
+      if (!outNode || !inNode) return;
+      const outComp = COMPONENT_MAP[outNode.type], inComp = COMPONENT_MAP[inNode.type];
+      const outPort = outComp.outputs.find(o => o.id === outPortId);
+      const inPort = inComp.inputs.find(i => i.id === inPortId);
+      if (!outPort || !inPort) return;
+
+      if (!arePortsCompatible(outPort.signal, inPort)) {
+        const outSig = SIGNAL_TYPES[outPort.signal], inSig = SIGNAL_TYPES[inPort.signal];
+        showDiagnostic('error', 'Incompatible Port Shape / Domain', `Cannot connect "${outPort.label}" (${PORT_SHAPES[outSig.cat].shape}) into "${inPort.label}" (${PORT_SHAPES[inSig.cat].shape}).`);
+        return;
+      }
+      state.wires = state.wires.filter(w => !(w.toNode === inNodeUid && w.toPort === inPortId));
+      state.wires.push({ fromNode: outNodeUid, fromPort: outPortId, toNode: inNodeUid, toPort: inPortId });
+      hideDiagnostic();
+      renderWires();
+      renderLabGuide();
+      if (state.isPoweredOn) runSimulation();
+    }
+
+    function handlePortTap(portEl) {
+      const nodeUid = portEl.dataset.nodeUid, side = portEl.dataset.side, portId = portEl.dataset.portId, signal = portEl.dataset.signal;
+      if (!state.pendingPort) {
+        if (side !== 'right') { showDiagnostic('info', 'Start from an Output Port', 'Tap an output port on the right edge of a block first, then tap an input port on the left edge.'); return; }
+        state.pendingPort = { nodeUid, side, portId, signal };
+        el.pendingWireText.textContent = `Connecting ${SIGNAL_TYPES[signal].name} — tap compatible input...`;
+        el.pendingWireBanner.classList.remove('hidden');
+        renderNodes();
+      } else {
+        if (state.pendingPort.nodeUid === nodeUid && state.pendingPort.portId === portId) { cancelPendingWire(); return; }
+        if (side === 'left' && state.pendingPort.side === 'right') { connectPorts(state.pendingPort.nodeUid, state.pendingPort.portId, nodeUid, portId); cancelPendingWire(); }
+        else if (side === 'right') { state.pendingPort = { nodeUid, side, portId, signal }; el.pendingWireText.textContent = `Connecting ${SIGNAL_TYPES[signal].name} — tap compatible input...`; renderNodes(); }
+      }
+    }
+
+    function handlePortPointerDown(e, portEl) {
+      if (portEl.dataset.side !== 'right') return;
+      const nodeUid = portEl.dataset.nodeUid, portId = portEl.dataset.portId, signal = portEl.dataset.signal;
+      const node = state.nodes.find(n => n.uid === nodeUid), comp = COMPONENT_MAP[node.type];
+      const pIdx = Math.max(0, comp.outputs.findIndex(o => o.id === portId));
+      const startPt = getPortWorldCoords(node, 'right', pIdx, comp.outputs.length);
+      state.pendingPort = { nodeUid, side: 'right', portId, signal };
+      renderNodes();
+      state.activeWireDrag = { nodeUid, portId, signal, startPt, snappedTarget: null };
+      el.tempWirePath.classList.remove('hidden');
+      el.tempWirePath.setAttribute('stroke', (SIGNAL_TYPES[signal] || {}).color || '#f59e0b');
+
+      const onMove = ev => {
+        if (!state.activeWireDrag) return;
+        const curPt = screenToWorld(ev.clientX, ev.clientY);
+        let bestSnap = null, bestDist = 34 / state.zoom;
+        el.nodesLayer.querySelectorAll('.port-hit[data-side="left"]').forEach(cand => {
+          cand.classList.remove('target-snapped');
+          const tUid = cand.dataset.nodeUid, tPortId = cand.dataset.portId;
+          if (tUid === nodeUid) return;
+          const tNode = state.nodes.find(n => n.uid === tUid);
+          if (!tNode) return;
+          const tComp = COMPONENT_MAP[tNode.type];
+          const tIdx = tComp.inputs.findIndex(i => i.id === tPortId);
+          if (tIdx < 0 || !arePortsCompatible(signal, tComp.inputs[tIdx])) return;
+          const tCoords = getPortWorldCoords(tNode, 'left', tIdx, tComp.inputs.length);
+          const dist = Math.hypot(curPt.x - tCoords.x, curPt.y - tCoords.y);
+          if (dist < bestDist) { bestDist = dist; bestSnap = { el: cand, nodeUid: tUid, portId: tPortId, coords: tCoords }; }
+        });
+        state.activeWireDrag.snappedTarget = bestSnap;
+        const endPt = bestSnap ? bestSnap.coords : curPt;
+        if (bestSnap) bestSnap.el.classList.add('target-snapped');
+        const dx = Math.max(40, Math.abs(endPt.x - startPt.x) * 0.45);
+        el.tempWirePath.setAttribute('d', `M ${startPt.x} ${startPt.y} C ${startPt.x + dx} ${startPt.y}, ${endPt.x - dx} ${endPt.y}, ${endPt.x} ${endPt.y}`);
+      };
+
+      const onUp = ev => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        el.tempWirePath.classList.add('hidden');
+        const snapped = state.activeWireDrag ? state.activeWireDrag.snappedTarget : null;
+        state.activeWireDrag = null;
+        if (snapped) { snapped.el.classList.remove('target-snapped'); connectPorts(nodeUid, portId, snapped.nodeUid, snapped.portId); cancelPendingWire(); return; }
+        const elemAtUp = document.elementFromPoint(ev.clientX, ev.clientY);
+        const portAtUp = elemAtUp ? elemAtUp.closest('.port-hit') : null;
+        if (portAtUp && portAtUp.dataset.side === 'left') { connectPorts(nodeUid, portId, portAtUp.dataset.nodeUid, portAtUp.dataset.portId); cancelPendingWire(); }
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    }
+
+    /* ============================================================================
+       5. OPEN-ARCHITECTURE TOPOLOGY VALIDATION & PHYSICS SIMULATION
+       ============================================================================ */
+    function computeLiveBeamFlow() {
+      state.energizedNodes.clear();
+      state.energizedWires.clear();
+      state.faultNodes.clear();
+      if (!state.isPoweredOn) return;
+
+      const activeNodes = new Set(), activeWires = new Set(), queue = [];
+      state.nodes.forEach(n => {
+        const comp = COMPONENT_MAP[n.type];
+        if (comp && comp.inputs.length === 0) { activeNodes.add(n.uid); queue.push(n.uid); }
+      });
+
+      let guard = 0;
+      while (queue.length > 0 && guard < 250) {
+        guard++;
+        const currUid = queue.shift();
+        const currNode = state.nodes.find(n => n.uid === currUid);
+        if (!currNode) continue;
+        const currComp = COMPONENT_MAP[currNode.type];
+        if (!currComp) continue;
+
+        if (currNode.type === 'log_ratio_amp') {
+          const hasSig = state.wires.some(w => w.toNode === currUid && w.toPort === 'sig' && activeNodes.has(w.fromNode));
+          const hasRef = state.wires.some(w => w.toNode === currUid && w.toPort === 'ref' && activeNodes.has(w.fromNode));
+          if (!hasRef) { state.faultNodes.set(currUid, 'No I₀ Ref'); continue; }
+          if (!hasSig) continue;
+        }
+
+        if (currNode.type === 'source_combiner') {
+          const hasUv = state.wires.some(w => w.toNode === currUid && w.toPort === 'uv' && activeNodes.has(w.fromNode));
+          const hasVis = state.wires.some(w => w.toNode === currUid && w.toPort === 'vis' && activeNodes.has(w.fromNode));
+          if (!hasUv && !hasVis) { state.faultNodes.set(currUid, 'No Lamp'); continue; }
+        }
+
+        const outWires = state.wires.map((w, idx) => ({ w, idx })).filter(item => item.w.fromNode === currUid);
+        const isTerminalReadout = ['analog_meter', 'digital_readout', 'chart_recorder', 'graph_plotter'].includes(currNode.type);
+        if (outWires.length === 0 && currComp.outputs.length > 0 && !isTerminalReadout) {
+          state.faultNodes.set(currUid, 'Open Output');
+        }
+
+        outWires.forEach(({ w, idx }) => {
+          activeWires.add(idx);
+          if (!activeNodes.has(w.toNode)) { activeNodes.add(w.toNode); queue.push(w.toNode); }
+        });
+      }
+
+      state.nodes.forEach(n => {
+        if (!activeNodes.has(n.uid) && !state.faultNodes.has(n.uid)) state.faultNodes.set(n.uid, 'No Input');
+      });
+      state.energizedNodes = activeNodes;
+      state.energizedWires = activeWires;
+    }
+
+    function analyzeUVVisTopology() {
+      if (state.nodes.length === 0) {
+        return { valid: false, title: 'Empty Workbench', msg: 'Add UV-Vis components from the Library and wire your optical/electronic signal train.' };
+      }
+
+      const terminalNodes = state.nodes.filter(n => ['graph_plotter', 'digital_readout', 'analog_meter', 'chart_recorder'].includes(n.type));
+      if (terminalNodes.length === 0) {
+        return { valid: false, title: 'Missing Readout / Plotter', msg: 'Connect your detector output to a Digital Readout (ADC), Analog Needle Meter, or Spectrum/Data Plotter.' };
+      }
+
+      const connectedNodes = new Set();
+      const queue = [...terminalNodes.map(n => n.uid)];
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        if (connectedNodes.has(curr)) continue;
+        connectedNodes.add(curr);
+        state.wires.forEach(w => { if (w.toNode === curr && !connectedNodes.has(w.fromNode)) queue.push(w.fromNode); });
+      }
+
+      const subNodes = state.nodes.filter(n => connectedNodes.has(n.uid));
+      const subTypes = new Set(subNodes.map(n => n.type));
+      const subHas = id => subTypes.has(id);
+
+      // Catch non-UV-Vis instruments
+      if (subHas('ir_globar') || subHas('atr_crystal') || subHas('kbr_pellet') || subHas('ir_detector')) {
+        return { valid: false, title: 'Wrong Spectral Domain (Mid-IR)', msg: 'You included Infrared (FTIR) components! UV-Vis requires a continuum UV/Vis lamp (D₂ or W), quartz cuvette, and UV-Vis detector (PMT, Photodiode, or PDA).' };
+      }
+      if (subHas('carrier_gas') || subHas('hplc_column') || subHas('fid_detector')) {
+        return { valid: false, title: 'Wrong Technique (Chromatography)', msg: 'Chromatography columns/FID separate mixtures rather than scanning a UV-Vis spectrum.' };
+      }
+      if (subHas('hcl_lamp') || subHas('laser_532')) {
+        return { valid: false, title: 'Line Source Instead of Continuum Lamp', msg: 'A Hollow Cathode Lamp or single-line 532 nm laser cannot scan a continuous UV-Vis spectrum. Use a Deuterium (D₂) or Tungsten-Halogen lamp.' };
+      }
+
+      const hasUV = subHas('deuterium_lamp');
+      const hasVis = subHas('tungsten_lamp');
+      if (!hasUV && !hasVis) {
+        return { valid: false, title: 'Missing Continuum Light Source', msg: 'Start your optical train with a Deuterium (D₂) UV Lamp (190–400 nm) and/or Tungsten-Halogen Lamp (350–2500 nm).' };
+      }
+      if (hasUV && hasVis && !subHas('source_combiner')) {
+        return {
+          valid: false,
+          title: 'Co-Linear Optical Axis Required (Add Flip Mirror)',
+          msg: 'By the grating equation nλ = d(sin α + sin β), dispersed wavelengths depend strictly on a constant incidence angle α. Wire both the D₂ and Tungsten lamps into a Dual-Lamp Flip Mirror (D₂ + W) so both sources share the exact same optical axis!'
+        };
+      }
+
+      if (!subHas('cuvette')) {
+        return { valid: false, title: 'Missing Quartz Sample Cuvette', msg: 'Insert a 1.00 cm Quartz Sample Cuvette into the light path.' };
+      }
+
+      const isDoubleBeam = subHas('sector_chopper') || subHas('log_ratio_amp') || subHas('ref_cuvette');
+      if (isDoubleBeam) {
+        if (!subHas('sector_chopper')) return { valid: false, title: 'Missing Rotating Sector Chopper', msg: 'A Double-Beam UV-Vis requires a Rotating Sector Mirror (Chopper) to split the beam into Sample (I) and Reference (I₀) paths.' };
+        if (!subHas('ref_cuvette')) return { valid: false, title: 'Missing Reference Blank Cuvette (I₀)', msg: 'Insert a Reference Blank Cuvette (I₀) in the reference path to cancel lamp drift and solvent background.' };
+        if (!subHas('log_ratio_amp')) return { valid: false, title: 'Missing Double-Beam Log-Ratio Amp', msg: 'Wire both Sample (I) and Reference (I₀) detectors into a Double-Beam Log-Ratio Amp (A = log₁₀ I₀/I).' };
+      }
+
+      const hasPDA = subHas('pda_detector');
+      const hasStaticGrating = subHas('static_grating');
+      const hasRotGrating = subHas('rotating_grating');
+      const hasSingleDet = subHas('pmt_detector') || subHas('photodiode_det');
+
+      if (!hasRotGrating && !(hasStaticGrating && hasPDA)) {
+        if (hasStaticGrating && !hasPDA) {
+          return {
+            valid: false,
+            title: 'Static Grating Needs PDA Detector',
+            msg: 'A Static Diffraction Grating fans out all wavelengths simultaneously—pair it with a Photodiode Array (PDA) OR use a Rotating Grating (Monochromator) for your single-channel detector.'
+          };
+        }
+        return { valid: false, title: 'Missing Wavelength Selector', msg: 'Add a Rotating Grating (Monochromator) or Static Grating + Photodiode Array (PDA) to resolve wavelengths.' };
+      }
+
+      if (!hasSingleDet && !hasPDA) {
+        return { valid: false, title: 'Missing Optical Detector', msg: 'Connect a PMT, Silicon Photodiode, or Photodiode Array (PDA) to transduce photons into an electrical/digital signal.' };
+      }
+
+      const beamLabel = isDoubleBeam ? 'Double-Beam' : 'Single-Beam';
+      const srcLabel = (hasUV && hasVis) ? 'Full UV-Vis (D₂+W)' : hasUV ? 'UV (D₂)' : 'Vis (W)';
+      const detLabel = hasPDA ? 'Static Grating + PDA' : subHas('pmt_detector') ? 'Monochromator + PMT' : 'Monochromator + Photodiode';
+
+      return {
+        valid: true,
+        isDoubleBeam,
+        hasPDA,
+        hasUV,
+        hasVis,
+        hasSlit: subHas('mono_slit'),
+        hasCollimator: subHas('collimating_lens'),
+        hasPMT: subHas('pmt_detector'),
+        title: `${beamLabel} ${srcLabel} • ${detLabel}`,
+        hasNode: subHas
+      };
+    }
+
+    function gaussian(x, mu, sigma, amp) { return amp * Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2)); }
+
+    function deterministicNoise(idx, baseAmp) {
+      const avgFactor = 1 / Math.sqrt(Math.max(1, simParams.scanAvg));
+      const pseudo = Math.sin(idx * 12.9898 + 78.233) * 43758.5453;
+      const rand = (pseudo - Math.floor(pseudo)) * 2 - 1;
+      return rand * baseAmp * avgFactor;
+    }
+
+    function buildSvgPlot({ xMin, xMax, yMin, yMax, xLabel, yLabel, curves = [], vLine = null }) {
+      const W = 520, H = 250, padL = 50, padR = 16, padT = 16, padB = 38;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const mapX = x => padL + ((x - xMin) / (xMax - xMin || 1)) * pw;
+      const mapY = y => padT + (1 - Math.max(0, Math.min(1, (y - yMin) / (yMax - yMin || 1)))) * ph;
+
+      let gridSvg = '';
+      for (let i = 0; i <= 5; i++) {
+        const gx = padL + (pw * i) / 5;
+        const xVal = xMin + ((xMax - xMin) * i) / 5;
+        gridSvg += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${padT + ph}" stroke="#f1f5f9" stroke-width="1"/>`;
+        gridSvg += `<text x="${gx}" y="${padT + ph + 15}" text-anchor="middle" font-size="10" fill="#475569">${Math.round(xVal)}</text>`;
+      }
+      for (let j = 0; j <= 4; j++) {
+        const gy = padT + (ph * j) / 4;
+        const yVal = yMax - ((yMax - yMin) * j) / 4;
+        gridSvg += `<line x1="${padL}" y1="${gy}" x2="${padL + pw}" y2="${gy}" stroke="#f1f5f9" stroke-width="1"/>`;
+        gridSvg += `<text x="${padL - 6}" y="${gy + 3}" text-anchor="end" font-size="10" fill="#475569">${yVal.toFixed(2)}</text>`;
+      }
+      const vLineSvg = (vLine !== null && vLine >= xMin && vLine <= xMax)
+        ? `<line x1="${mapX(vLine)}" y1="${padT}" x2="${mapX(vLine)}" y2="${padT + ph}" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3"/>`
+        : '';
+      const curvesSvg = curves.map(c => {
+        const d = c.points.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${mapX(pt.x).toFixed(1)} ${mapY(pt.y).toFixed(1)}`).join(' ');
+        return `<path d="${d}" fill="none" stroke="${c.color || '#2563eb'}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+          ${gridSvg}
+          <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#111827" stroke-width="1.6"/>
+          ${vLineSvg}
+          ${curvesSvg}
+          <text x="${padL + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${xLabel}</text>
+          <text x="14" y="${padT + ph / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" transform="rotate(-90 14 ${padT + ph / 2})">${yLabel}</text>
+        </svg>
+      `;
+    }
+
+    function getActiveUnknownSpec() {
+      const res = state.lastSimResult;
+      if (res && res.valid && !res.hasUV && res.hasVis) return UNKNOWN_SPECS.vis;
+      return UNKNOWN_SPECS.uv;
+    }
+
+    function runSimulation() {
+      computeLiveBeamFlow();
+      const res = analyzeUVVisTopology();
+      state.lastSimResult = res;
+
+      if (!res.valid) {
+        el.simOfflineNotice.classList.remove('hidden');
+        el.simActiveContent.classList.add('hidden');
+        renderAll();
+        renderLabGuide();
+        showDiagnostic('error', res.title, res.msg);
+        return;
+      }
+
+      hideDiagnostic();
+      el.simOfflineNotice.classList.add('hidden');
+      el.simActiveContent.classList.remove('hidden');
+
+      const hasUV = res.hasUV;
+      const hasVis = res.hasVis;
+      const isDB = Boolean(res.isDoubleBeam);
+      const isPDA = Boolean(res.hasPDA);
+      const spec = getActiveUnknownSpec();
+
+      if (!hasUV && hasVis && simParams.uvSample === 'caffeine') {
+        simParams.uvSample = 'kmno4';
+        simParams.uvProbeNm = 525;
+      }
+
+      const rawDrift = isDB ? 0.0 : (simParams.lampDriftPct / 100) * 0.45;
+      const effectiveDrift = isDB ? 0.0 : Math.max(0, rawDrift - simParams.blankOffsetBaseline);
+
+      el.simControlsBox.innerHTML = `
+        <div class="control-row">
+          <div class="control-label">
+            <span>Analyte Sample</span>
+            <span>${isDB ? 'Auto I₀/I Ratio' : 'Single-Beam'}</span>
+          </div>
+          <select id="ctrlUvSample" class="control-select">
+            <option value="caffeine" ${simParams.uvSample === 'caffeine' ? 'selected' : ''}>Caffeine Standard (UV π→π*, λ_max = 273 nm)</option>
+            <option value="kmno4" ${simParams.uvSample === 'kmno4' ? 'selected' : ''}>Potassium Permanganate Standard (Vis, λ_max = 525 nm)</option>
+            <option value="unknown_x" ${simParams.uvSample === 'unknown_x' ? 'selected' : ''}>Unknown Sample X (${spec.label} Assay @ ${spec.nm} nm)</option>
+          </select>
+        </div>
+        ${simParams.uvSample !== 'unknown_x' ? `
+        <div class="control-row">
+          <div class="control-label"><span>Standard Concentration (c)</span><span>${simParams.uvConc.toFixed(2)} mM</span></div>
+          <input id="ctrlUvConc" type="range" min="0.05" max="1.00" step="0.05" value="${simParams.uvConc}" class="control-range"/>
+        </div>` : `
+        <div style="background:#fef3c7;border:1.5px solid #111827;border-radius:8px;padding:0.4rem 0.55rem;font-size:0.72rem;font-weight:700;">
+          🧪 Unknown ${spec.label} Sample X in cuvette. Measure Absorbance at λ = ${spec.nm} nm!
+        </div>`}
+        <div class="control-row">
+          <div class="control-label">
+            <span>Lamp Drift &amp; Solvent Offset</span>
+            <span>${simParams.lampDriftPct}% (${isDB ? 'Canceled by I₀/I' : `+${effectiveDrift.toFixed(3)} AU`})</span>
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <input id="ctrlLampDrift" type="range" min="0" max="30" step="2" value="${simParams.lampDriftPct}" class="control-range" style="flex:1;"/>
+            ${!isDB ? `<button type="button" id="btnZeroBlank" class="btn btn-amber" style="padding:0.22rem 0.45rem;font-size:0.66rem;">Zero / Blank</button>` : ''}
+          </div>
+        </div>
+        <div class="control-row">
+          <div class="control-label">
+            <span>Spectral Slit Width (Δλ)</span>
+            <span>${simParams.uvSlit.toFixed(1)} nm ${res.hasSlit ? '(Hardware Slit Installed)' : '(Default Exit Slit)'}</span>
+          </div>
+          <input id="ctrlUvSlit" type="range" min="0.5" max="12.0" step="0.5" value="${simParams.uvSlit}" class="control-range"/>
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Selected Wavelength (λ₀)</span><span>${simParams.uvProbeNm} nm</span></div>
+          <input id="ctrlUvProbe" type="range" min="200" max="750" step="1" value="${simParams.uvProbeNm}" class="control-range"/>
+        </div>
+      `;
+
+      const activeSampleType = simParams.uvSample === 'unknown_x' ? spec.analyteKey : simParams.uvSample;
+      const activeConc = simParams.uvSample === 'unknown_x' ? spec.trueConc : simParams.uvConc;
+
+      const slitHardwareFactor = res.hasSlit ? 0.92 : 1.15;
+      const pdaBandpassPenalty = isPDA ? 1.18 : 1.0;
+      const slitBroad = (1 + (simParams.uvSlit - 1) * 0.17) * slitHardwareFactor * pdaBandpassPenalty;
+      const hasDualChangeover = hasUV && hasVis && res.hasNode('source_combiner');
+
+      const calcAbs = nm => {
+        if (nm < 355 && !hasUV) return 0.002 + effectiveDrift;
+        if (nm >= 395 && !hasVis && hasUV) return 0.003 + effectiveDrift;
+        let trueA = 0;
+        if (activeSampleType === 'caffeine') {
+          trueA = activeConc * (gaussian(nm, 273, 14 * slitBroad, 1.60) + gaussian(nm, 205, 10 * slitBroad, 2.05));
+        } else {
+          trueA = activeConc * (gaussian(nm, 525, 15 * slitBroad, 2.94) + gaussian(nm, 546, 11 * slitBroad, 2.35));
+        }
+        // Subtle ~350 nm motorized flip-mirror lamp-changeover glitch (W -> D2 switchover)
+        let changeoverStep = 0;
+        if (hasDualChangeover) {
+          const stepAmp = isDB ? 0.004 : 0.018;
+          const spikeAmp = isDB ? 0.005 : 0.022;
+          const stepTerm = nm <= 350 ? stepAmp : 0;
+          const transientSpike = gaussian(nm, 350, 2.4, spikeAmp);
+          changeoverStep = stepTerm + transientSpike;
+        }
+        return trueA + changeoverStep + effectiveDrift * (1 + 0.15 * Math.sin(nm / 65));
+      };
+
+      const detectorNoiseBase = res.hasPMT ? 0.009 : isPDA ? 0.022 : 0.016;
+      const collimationBonus = res.hasCollimator ? 0.8 : 1.0;
+      const slitThroughput = Math.sqrt(simParams.uvSlit);
+
+      const pts = [];
+      let idx = 0;
+      for (let nm = 200; nm <= 750; nm += 4) {
+        const nse = deterministicNoise(idx++, (detectorNoiseBase * collimationBonus) / slitThroughput);
+        pts.push({ x: nm, y: Math.max(0, Math.min(2.5, calcAbs(nm) + nse)) });
+      }
+
+      const probeA = calcAbs(simParams.uvProbeNm);
+      const lampMismatch = (activeSampleType === 'caffeine' && !hasUV) || (activeSampleType === 'kmno4' && !hasVis);
+
+      state.liveMeterNorm = Math.min(1, probeA / 1.8);
+      state.liveMeterText = `${probeA.toFixed(3)}A`;
+
+      el.simDigitalVal.textContent = `${probeA.toFixed(3)} AU @ ${simParams.uvProbeNm} nm`;
+      el.simMetricVal.textContent = lampMismatch
+        ? 'Source Domain Mismatch!'
+        : `${isDB ? 'Double-Beam' : 'Single-Beam'} • ${res.hasPMT ? 'PMT' : isPDA ? 'PDA' : 'Photodiode'}`;
+
+      el.plotTitleLabel.textContent = `${res.title}`;
+      state.lastPlotSvg = buildSvgPlot({
+        xMin: 200, xMax: 750, yMin: 0, yMax: 2.0,
+        xLabel: 'Wavelength λ (nm)', yLabel: 'Absorbance (AU)',
+        vLine: simParams.uvProbeNm,
+        curves: [{ points: pts, color: isDB ? '#0d9488' : '#2563eb' }]
+      });
+      el.plotSvgWrap.innerHTML = state.lastPlotSvg;
+
+      let evalNotes = '';
+      if (lampMismatch) {
+        evalNotes = `<strong>Source Domain Mismatch:</strong> You are probing <strong>${activeSampleType === 'caffeine' ? 'Caffeine (UV, 273 nm)' : 'KMnO₄ (Vis, 525 nm)'}</strong>, but your light source does not emit in that region. Switch analytes above or add the matching lamp!`;
+      } else {
+        const parts = [];
+        parts.push(isDB
+          ? '<strong>Double-Beam (I₀/I):</strong> Continuous reference ratioing eliminates lamp drift automatically.'
+          : `<strong>Single-Beam Mode:</strong> Drift offset is currently <strong>+${effectiveDrift.toFixed(3)} AU</strong>. Use <em>Zero / Blank</em> before measuring standards, and notice how subsequent lamp drift shifts the baseline.`);
+        if (hasDualChangeover) {
+          parts.push(`<strong>~350 nm Lamp Changeover:</strong> Notice the small baseline step/blip at <strong>350 nm</strong> where the motorized flip mirror switches from the Tungsten (W) lamp to the Deuterium (D₂) lamp (${isDB ? '~0.004 AU residual after I₀/I ratioing' : '~0.018 AU step in Single-Beam'}).`);
+        }
+        parts.push(res.hasPMT
+          ? '<strong>PMT Gain:</strong> Low shot noise even at narrow slit widths (0.5–1.0 nm).'
+          : isPDA
+            ? '<strong>PDA Multichannel:</strong> Captures all wavelengths simultaneously (<10 ms) with slightly broader spectral bandpass.'
+            : '<strong>Silicon Photodiode:</strong> Rugged solid-state readout; widening the slit improves S/N at the cost of peak broadening.');
+        evalNotes = parts.join('<br/>');
+      }
+      el.simNotesBox.innerHTML = evalNotes;
+
+      document.getElementById('ctrlUvSample').onchange = e => { simParams.uvSample = e.target.value; runSimulation(); };
+      const concEl = document.getElementById('ctrlUvConc');
+      if (concEl) concEl.oninput = e => { simParams.uvConc = parseFloat(e.target.value); runSimulation(); };
+      document.getElementById('ctrlLampDrift').oninput = e => { simParams.lampDriftPct = parseInt(e.target.value, 10); runSimulation(); };
+      const zeroBtn = document.getElementById('btnZeroBlank');
+      if (zeroBtn) {
+        zeroBtn.onclick = () => {
+          simParams.blankOffsetBaseline = rawDrift;
+          runSimulation();
+        };
+      }
+      document.getElementById('ctrlUvSlit').oninput = e => { simParams.uvSlit = parseFloat(e.target.value); runSimulation(); };
+      document.getElementById('ctrlUvProbe').oninput = e => { simParams.uvProbeNm = parseInt(e.target.value, 10); runSimulation(); };
+
+      renderAll();
+      renderLabGuide();
+    }
+
+    /* ============================================================================
+       6. TRADE-OFF DRIVEN 6-STAGE LAB CURRICULUM
+       ============================================================================ */
+    function switchRightTab(tab) {
+      state.activeRightTab = tab;
+      el.tabGuide.classList.toggle('active', tab === 'guide');
+      el.tabSimulator.classList.toggle('active', tab === 'sim');
+      el.paneGuide.classList.toggle('hidden', tab !== 'guide');
+      el.paneSimulator.classList.toggle('hidden', tab !== 'sim');
+    }
+
+    function renderStepPills() {
+      el.studentHeaderTag.textContent = labData.studentName.trim()
+        ? `Student: ${labData.studentName.trim()} (${labData.completedStages.size}/6 Steps)`
+        : `Student: Enter Name in Step 1 (${labData.completedStages.size}/6)`;
+
+      el.stepPillsRow.innerHTML = LAB_STAGES.map(st => {
+        const isDone = labData.completedStages.has(st.id);
+        const isActive = labData.currentStage === st.id;
+        const maxUnlocked = Math.max(0, ...Array.from(labData.completedStages), labData.completedStages.size);
+        const isLocked = st.id > maxUnlocked;
+        return `
+          <button type="button" class="step-pill ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''} ${isLocked ? 'locked' : ''}"
+                  data-stage-idx="${st.id}" ${isLocked ? 'disabled' : ''}>
+            ${isDone ? '✓' : ''} ${st.short}
+          </button>
+        `;
+      }).join('');
+      el.wiresGroup.querySelectorAll('.wire-item').forEach(wg => {
+        wg.addEventListener('click', e => {
+          e.stopPropagation();
+          state.wires.splice(parseInt(wg.dataset.wireIdx, 10), 1);
+          renderAll();
+          renderLabGuide();
+          if (state.isPoweredOn) runSimulation();
+        });
+      });
+    }
+
+    function renderLabGuide() {
+      renderStepPills();
+      const s = labData.currentStage;
+      const hasD2 = state.nodes.some(n => n.type === 'deuterium_lamp');
+      const hasW = state.nodes.some(n => n.type === 'tungsten_lamp');
+      const hasAnyValidSource = hasD2 || hasW;
+      const hasGrating = state.nodes.some(n => ['rotating_grating', 'static_grating'].includes(n.type));
+      const hasCuvette = state.nodes.some(n => n.type === 'cuvette');
+      const hasDet = state.nodes.some(n => ['pmt_detector', 'photodiode_det', 'pda_detector'].includes(n.type));
+      const isSimValid = Boolean(state.isPoweredOn && state.lastSimResult && state.lastSimResult.valid);
+
+      if (s === 0) {
+        const sourceMatchesChoice =
+          (labData.chosenSource === 'uv_d2' && hasD2) ||
+          (labData.chosenSource === 'vis_w' && hasW) ||
+          (labData.chosenSource === 'dual_d2_w' && hasD2 && hasW);
+
+        const isNameValid = () => labData.studentName.trim().length >= 2;
+        const isRatValid = () => labData.s1SourceRationale.trim().length >= 12;
+        const canComplete = () => isNameValid() && sourceMatchesChoice && isRatValid();
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 1 of 6 &bull; Radiation Source Architecture</div>
+            <h3 class="stage-heading">Choose Your Continuum Light Source</h3>
+            <p class="stage-desc">
+              Unlike atomic line sources (HCL) or single-wavelength lasers, molecular UV-Vis spectrophotometry requires a <strong>broadband continuum lamp</strong> matching the electronic transitions of your target spectral region. Review the three valid options below, select the architecture you wish to build, and place the matching lamp(s) onto the workbench.
+            </p>
+            <div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:0.45rem;">
+              <div class="lab-field">
+                <label class="lab-label">Student Full Name *</label>
+                <input id="inpStudentName" type="text" class="lab-input" placeholder="e.g., Jordan Rivera" value="${escapeHtml(labData.studentName)}"/>
+              </div>
+              <div class="lab-field">
+                <label class="lab-label">Lab Section</label>
+                <input id="inpLabSection" type="text" class="lab-input" value="${escapeHtml(labData.labSection)}"/>
+              </div>
+            </div>
+
+            <div class="lab-label">Select Your Target Source Strategy:</div>
+            <div class="choice-grid">
+              ${SOURCE_CHOICES.map(ch => `
+                <div class="choice-card ${labData.chosenSource === ch.id ? 'selected' : ''}" data-choice-id="${ch.id}">
+                  <div class="choice-header">
+                    <span>${labData.chosenSource === ch.id ? '● ' : '○ '}${ch.title}</span>
+                    <span class="choice-tag">${ch.tag}</span>
+                  </div>
+                  <div class="choice-rationale">${ch.rationale}</div>
+                  <div class="choice-pros-cons">${ch.prosCons}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="checklist-box">
+              <div class="check-item"><span id="chkDotName" class="check-dot ${isNameValid() ? 'done' : ''}">${isNameValid() ? '✓' : '1'}</span><span>Enter your name above.</span></div>
+              <div class="check-item"><span class="check-dot ${sourceMatchesChoice ? 'done' : ''}">${sourceMatchesChoice ? '✓' : '2'}</span><span>Place the lamp(s) matching your selected strategy onto the workbench (if Dual-Source, also add the <em>Dual-Lamp Flip Mirror</em>).</span></div>
+              <div class="check-item"><span id="chkDotS1Rat" class="check-dot ${isRatValid() ? 'done' : ''}">${isRatValid() ? '✓' : '3'}</span><span>Justify your source choice in your own words below.</span></div>
+            </div>
+
+            <div class="lab-field">
+              <label class="lab-label">Design Rationale 1: Why did you pick this source over the alternatives?</label>
+              <textarea id="inpS1Rationale" class="lab-textarea" placeholder="Connect lamp emission range (nm) to electronic transitions (π→π* vs. d-d/charge-transfer)...">${escapeHtml(labData.s1SourceRationale)}</textarea>
+            </div>
+            <button id="btnVerifyStage0" class="btn btn-emerald" style="width:100%;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+              Confirm Source Choice &amp; Continue to Optics →
+            </button>
+          </div>
+        `;
+
+        const syncStage0Ui = () => {
+          const dotName = document.getElementById('chkDotName');
+          const dotRat = document.getElementById('chkDotS1Rat');
+          const btnNext = document.getElementById('btnVerifyStage0');
+          if (dotName) { dotName.classList.toggle('done', isNameValid()); dotName.textContent = isNameValid() ? '✓' : '1'; }
+          if (dotRat) { dotRat.classList.toggle('done', isRatValid()); dotRat.textContent = isRatValid() ? '✓' : '3'; }
+          if (btnNext) btnNext.disabled = !canComplete();
+          renderStepPills();
+        };
+
+        el.paneGuide.querySelectorAll('.choice-card').forEach(card => {
+          card.onclick = () => { labData.chosenSource = card.dataset.choiceId; renderLabGuide(); };
+        });
+        document.getElementById('inpStudentName').oninput = e => { labData.studentName = e.target.value; syncStage0Ui(); };
+        document.getElementById('inpLabSection').oninput = e => { labData.labSection = e.target.value; };
+        document.getElementById('inpS1Rationale').oninput = e => { labData.s1SourceRationale = e.target.value; syncStage0Ui(); };
+        document.getElementById('btnVerifyStage0').onclick = () => {
+          labData.completedStages.add(0);
+          labData.currentStage = 1;
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 1) {
+        const hasChopper = state.nodes.some(n => n.type === 'sector_chopper');
+        const hasStatic = state.nodes.some(n => n.type === 'static_grating');
+        const hasRot = state.nodes.some(n => n.type === 'rotating_grating');
+        const opticsMatch =
+          (labData.chosenOptics === 'single_mono' && hasRot && !hasChopper) ||
+          (labData.chosenOptics === 'double_mono' && hasRot && hasChopper) ||
+          (labData.chosenOptics === 'pda_poly' && hasStatic);
+
+        const isOpticsRatValid = () => labData.s2OpticsRationale.trim().length >= 12;
+        const canComplete = () => hasAnyValidSource && hasGrating && hasCuvette && opticsMatch && isOpticsRatValid();
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 2 of 6 &bull; Dispersion, Slits &amp; Beam Geometry</div>
+            <h3 class="stage-heading">Choose Optical Dispersion &amp; Single- vs. Double-Beam</h3>
+            <p class="stage-desc">
+              Every valid UV-Vis needs a <strong>1.00 cm Quartz Sample Cuvette</strong> and wavelength dispersion. Compare the three optical architectures below—and optionally add a <strong>Collimating Lens</strong> or <strong>Entrance/Exit Slit</strong> to sharpen bandpass resolution!
+            </p>
+
+            <div class="choice-grid">
+              ${OPTICS_CHOICES.map(ch => `
+                <div class="choice-card ${labData.chosenOptics === ch.id ? 'selected' : ''}" data-choice-id="${ch.id}">
+                  <div class="choice-header">
+                    <span>${labData.chosenOptics === ch.id ? '● ' : '○ '}${ch.title}</span>
+                    <span class="choice-tag">${ch.tag}</span>
+                  </div>
+                  <div class="choice-rationale">${ch.rationale}</div>
+                  <div class="choice-pros-cons">${ch.prosCons}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="checklist-box">
+              <div class="check-item"><span class="check-dot ${opticsMatch ? 'done' : ''}">${opticsMatch ? '✓' : '1'}</span><span>Place the grating (and Sector Chopper + Reference Cuvette if Double-Beam) matching your chosen architecture.</span></div>
+              <div class="check-item"><span class="check-dot ${hasCuvette ? 'done' : ''}">${hasCuvette ? '✓' : '2'}</span><span>Place a <strong>Quartz Sample Cuvette</strong> (and optional <em>Entrance/Exit Slit</em>).</span></div>
+              <div class="check-item"><span id="chkDotS2Rat" class="check-dot ${isOpticsRatValid() ? 'done' : ''}">${isOpticsRatValid() ? '✓' : '3'}</span><span>Explain the trade-off behind your beam/dispersion selection below.</span></div>
+            </div>
+
+            <div class="lab-field">
+              <label class="lab-label">Design Rationale 2: Why did you choose this dispersion &amp; beam geometry?</label>
+              <textarea id="inpS2Optics" class="lab-textarea" placeholder="Discuss sequential scanning vs. multichannel snapshot, or single-beam simplicity vs. double-beam drift cancellation...">${escapeHtml(labData.s2OpticsRationale)}</textarea>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnVerifyStage1" class="btn btn-emerald" style="flex:1;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+                Confirm Optics &amp; Continue to Detectors →
+              </button>
+            </div>
+          </div>
+        `;
+        el.paneGuide.querySelectorAll('.choice-card').forEach(card => {
+          card.onclick = () => {
+            labData.chosenOptics = card.dataset.choiceId;
+            if (labData.chosenOptics === 'pda_poly') labData.chosenDetector = 'pda';
+            renderLabGuide();
+          };
+        });
+        document.getElementById('inpS2Optics').oninput = e => {
+          labData.s2OpticsRationale = e.target.value;
+          const dot = document.getElementById('chkDotS2Rat');
+          const btn = document.getElementById('btnVerifyStage1');
+          if (dot) { dot.classList.toggle('done', isOpticsRatValid()); dot.textContent = isOpticsRatValid() ? '✓' : '3'; }
+          if (btn) btn.disabled = !canComplete();
+        };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 0; renderLabGuide(); };
+        document.getElementById('btnVerifyStage1').onclick = () => {
+          labData.completedStages.add(1);
+          labData.currentStage = 2;
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 2) {
+        const isDetRatValid = () => labData.s3DetectorRationale.trim().length >= 10;
+        const canComplete = () => isSimValid && hasDet && isDetRatValid();
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 3 of 6 &bull; Photon Transduction &amp; Power-On</div>
+            <h3 class="stage-heading">Select Detector &amp; Energize Your Custom Instrument</h3>
+            <p class="stage-desc">
+              Transduce transmitted photons into an electrical signal using a detector compatible with your grating, then wire into a <strong>Digital Readout (ADC)</strong> and/or <strong>Spectrum Plotter</strong>. Press <strong>POWER: ON</strong> in the top toolbar to validate your circuit!
+            </p>
+
+            <div class="choice-grid">
+              ${DETECTOR_CHOICES.map(ch => `
+                <div class="choice-card ${labData.chosenDetector === ch.id ? 'selected' : ''}" data-choice-id="${ch.id}">
+                  <div class="choice-header">
+                    <span>${labData.chosenDetector === ch.id ? '● ' : '○ '}${ch.title}</span>
+                    <span class="choice-tag">${ch.tag}</span>
+                  </div>
+                  <div class="choice-rationale">${ch.rationale}</div>
+                  <div class="choice-pros-cons">${ch.prosCons}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="checklist-box">
+              <div class="check-item"><span class="check-dot ${hasDet ? 'done' : ''}">${hasDet ? '✓' : '1'}</span><span>Wire your selected detector (and <em>Log-Ratio Amp</em> if Double-Beam) to a Readout/Plotter.</span></div>
+              <div class="check-item"><span class="check-dot ${isSimValid ? 'done' : ''}">${isSimValid ? '✓' : '2'}</span><span>Click <strong>POWER: ON</strong> and confirm a valid UV-Vis spectrum with zero fault badges.</span></div>
+              <div class="check-item"><span id="chkDotS3Rat" class="check-dot ${isDetRatValid() ? 'done' : ''}">${isDetRatValid() ? '✓' : '3'}</span><span>Record your detector justification below.</span></div>
+            </div>
+
+            <div class="lab-field">
+              <label class="lab-label">Design Rationale 3: Why is this detector well-suited to your lamp &amp; slit setup?</label>
+              <textarea id="inpS3Det" class="lab-textarea" placeholder="Compare PMT dynode gain vs. Silicon Photodiode linearity vs. PDA speed...">${escapeHtml(labData.s3DetectorRationale)}</textarea>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnViewPlotNow" class="btn btn-indigo">View Live Plot</button>
+              <button id="btnVerifyStage2" class="btn btn-emerald" style="flex:1;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+                Verify Power-On →
+              </button>
+            </div>
+          </div>
+        `;
+        el.paneGuide.querySelectorAll('.choice-card').forEach(card => {
+          card.onclick = () => { labData.chosenDetector = card.dataset.choiceId; renderLabGuide(); };
+        });
+        document.getElementById('inpS3Det').oninput = e => {
+          labData.s3DetectorRationale = e.target.value;
+          const dot = document.getElementById('chkDotS3Rat');
+          const btn = document.getElementById('btnVerifyStage2');
+          if (dot) { dot.classList.toggle('done', isDetRatValid()); dot.textContent = isDetRatValid() ? '✓' : '3'; }
+          if (btn) btn.disabled = !canComplete();
+        };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 1; renderLabGuide(); };
+        document.getElementById('btnViewPlotNow').onclick = () => switchRightTab('sim');
+        document.getElementById('btnVerifyStage2').onclick = () => {
+          labData.completedStages.add(2);
+          labData.currentStage = 3;
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 3) {
+        const isDB = Boolean(state.lastSimResult && state.lastSimResult.isDoubleBeam);
+        const canComplete = () => isSimValid && labData.s4SlitObs.trim().length >= 10 && labData.s4DriftBlankObs.trim().length >= 10;
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 4 of 6 &bull; Experimental Trade-Off Testing</div>
+            <h3 class="stage-heading">Test Slit Bandpass &amp; Drift Compensation Live</h3>
+            <p class="stage-desc">
+              Open the <strong>Live Instrument &amp; Plot</strong> tab and test two fundamental UV-Vis trade-offs on your live build:
+              <br/>1. Vary <strong>Spectral Slit Width</strong> from <code>0.5 nm</code> to <code>12.0 nm</code> and watch peak width vs. noise.
+              <br/>2. Vary <strong>Lamp Drift &amp; Solvent Offset</strong> and observe how your ${isDB ? '<strong>Double-Beam (I₀/I)</strong> hardware cancels drift continuously' : '<strong>Single-Beam</strong> instrument requires the <em>Zero / Blank</em> button and still drifts if lamp intensity shifts afterward'}.
+            </p>
+            <div class="lab-field">
+              <label class="lab-label">Experiment 4A (Slit Width Trade-Off): What changed in peak sharpness and baseline noise from 0.5 nm to 12.0 nm?</label>
+              <textarea id="inpS4Slit" class="lab-textarea" placeholder="Describe spectral resolution (peak broadening) vs. optical throughput (signal-to-noise)...">${escapeHtml(labData.s4SlitObs)}</textarea>
+            </div>
+            <div class="lab-field">
+              <label class="lab-label">Experiment 4B (Drift &amp; Blanking): How did your ${isDB ? 'Double-Beam' : 'Single-Beam'} design handle lamp drift?</label>
+              <textarea id="inpS4Drift" class="lab-textarea" placeholder="Record how baseline offset behaved with Lamp Drift at 16–30%...">${escapeHtml(labData.s4DriftBlankObs)}</textarea>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnViewPlotNow" class="btn btn-indigo">Open Live Plot</button>
+              <button id="btnVerifyStage3" class="btn btn-emerald" style="flex:1;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+                Verify Observations →
+              </button>
+            </div>
+          </div>
+        `;
+        const syncStage3Btn = () => {
+          const btn = document.getElementById('btnVerifyStage3');
+          if (btn) btn.disabled = !canComplete();
+        };
+        document.getElementById('inpS4Slit').oninput = e => { labData.s4SlitObs = e.target.value; syncStage3Btn(); };
+        document.getElementById('inpS4Drift').oninput = e => { labData.s4DriftBlankObs = e.target.value; syncStage3Btn(); };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 2; renderLabGuide(); };
+        document.getElementById('btnViewPlotNow').onclick = () => switchRightTab('sim');
+        document.getElementById('btnVerifyStage3').onclick = () => {
+          labData.completedStages.add(3);
+          labData.currentStage = 4;
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 4) {
+        const spec = getActiveUnknownSpec();
+        const canComplete = () => {
+          const allCalFilled = labData.calTable.every(r => r.abs !== '' && !isNaN(parseFloat(r.abs)));
+          const unkValid = labData.unknownAbs !== '' && !isNaN(parseFloat(labData.unknownAbs)) && labData.unknownCalcConc !== '' && !isNaN(parseFloat(labData.unknownCalcConc));
+          return isSimValid && allCalFilled && unkValid;
+        };
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 5 of 6 &bull; Quantitative Beer-Lambert Assay</div>
+            <h3 class="stage-heading">${spec.label} Calibration &amp; Unknown X (λ = ${spec.nm} nm)</h3>
+            <p class="stage-desc">
+              Tailored to your chosen light source, you are quantifying <strong>${spec.label} at λ<sub>max</sub> = ${spec.nm} nm</strong> (Slit = 1.0 nm, <em>b</em> = 1.00 cm). If using a Single-Beam build, remember to press <strong>Zero / Blank</strong> with drift set appropriately! Measure the 4 standards, measure <strong>Unknown Sample X</strong>, and solve for concentration using <em>A = εbc</em>.
+            </p>
+            <table class="data-table">
+              <thead>
+                <tr><th>${spec.label} Standard (mM)</th><th>Measured Abs @ ${spec.nm} nm (AU)</th></tr>
+              </thead>
+              <tbody>
+                ${labData.calTable.map((row, idx) => `
+                  <tr>
+                    <td><strong>${row.conc.toFixed(2)} mM</strong></td>
+                    <td><input type="number" step="0.001" class="lab-input cal-abs-inp" data-cal-idx="${idx}" value="${escapeHtml(row.abs)}" placeholder="0.000" style="text-align:center;padding:0.25rem;"/></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+              <div class="lab-field">
+                <label class="lab-label">Unknown X Abs @ ${spec.nm} nm</label>
+                <input id="inpUnkAbs" type="number" step="0.001" class="lab-input" placeholder="0.000" value="${escapeHtml(labData.unknownAbs)}"/>
+              </div>
+              <div class="lab-field">
+                <label class="lab-label">Calculated Unknown Conc. (mM)</label>
+                <input id="inpUnkConc" type="number" step="0.01" class="lab-input" placeholder="0.00" value="${escapeHtml(labData.unknownCalcConc)}"/>
+              </div>
+            </div>
+            <div class="lab-field">
+              <label class="lab-label">Experimental Molar Absorptivity ε (mM⁻¹·cm⁻¹)</label>
+              <input id="inpMolarEps" type="text" class="lab-input" placeholder="Slope A / (b·c) ≈ ${spec.eps.toFixed(2)} mM⁻¹·cm⁻¹" value="${escapeHtml(labData.molarAbsorptivity)}"/>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnViewPlotNow" class="btn btn-indigo">Measure in Plotter</button>
+              <button id="btnVerifyStage4" class="btn btn-emerald" style="flex:1;padding:0.55rem;" ${canComplete() ? '' : 'disabled'}>
+                Verify Assay →
+              </button>
+            </div>
+          </div>
+        `;
+        const syncStage4Btn = () => {
+          const btn = document.getElementById('btnVerifyStage4');
+          if (btn) btn.disabled = !canComplete();
+        };
+        el.paneGuide.querySelectorAll('.cal-abs-inp').forEach(inp => {
+          inp.oninput = e => {
+            labData.calTable[parseInt(e.target.dataset.calIdx, 10)].abs = e.target.value;
+            syncStage4Btn();
+          };
+        });
+        document.getElementById('inpUnkAbs').oninput = e => { labData.unknownAbs = e.target.value; syncStage4Btn(); };
+        document.getElementById('inpUnkConc').oninput = e => { labData.unknownCalcConc = e.target.value; syncStage4Btn(); };
+        document.getElementById('inpMolarEps').oninput = e => { labData.molarAbsorptivity = e.target.value; };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 3; renderLabGuide(); };
+        document.getElementById('btnViewPlotNow').onclick = () => switchRightTab('sim');
+        document.getElementById('btnVerifyStage4').onclick = () => {
+          const calcC = parseFloat(labData.unknownCalcConc);
+          if (Math.abs(calcC - spec.trueConc) > 0.06) {
+            showDiagnostic('warning', 'Check Your Beer-Lambert Calculation', `Your calculated concentration (${calcC.toFixed(2)} mM) is outside ±0.06 mM of the true value for ${spec.label}. Measure Unknown X at ${spec.nm} nm and divide Absorbance by your calibration slope (ε ≈ ${spec.eps.toFixed(2)} mM⁻¹·cm⁻¹).`);
+            return;
+          }
+          hideDiagnostic();
+          labData.completedStages.add(4);
+          labData.currentStage = 5;
+          renderLabGuide();
+        };
+      }
+
+      else if (s === 5) {
+        const spec = getActiveUnknownSpec();
+        const canFinish = () => labData.s6Limitation.trim().length >= 12 && labData.s6Conclusion.trim().length >= 12;
+
+        el.paneGuide.innerHTML = `
+          <div class="stage-card">
+            <div class="stage-kicker">Step 6 of 6 &bull; Critical Architecture Evaluation</div>
+            <h3 class="stage-heading">Strengths, Limitations &amp; Final Lab Sign-Off</h3>
+            <p class="stage-desc">
+              Every instrument design involves engineering compromises. Reflect on one limitation of your chosen UV-Vis architecture and summarize your quantitative <strong>${spec.label}</strong> determination to generate your single-page PDF lab report.
+            </p>
+            <div class="lab-field">
+              <label class="lab-label">1. What is one key analytical limitation of your chosen instrument configuration (and when would you choose a different design)?</label>
+              <textarea id="inpS6Lim" class="lab-textarea" placeholder="e.g., Single-beam requires manual re-blanking if lamp drifts; D₂-only cannot measure visible dyes; PDA has slightly wider bandpass than a scanning monochromator...">${escapeHtml(labData.s6Limitation)}</textarea>
+            </div>
+            <div class="lab-field">
+              <label class="lab-label">2. Final Quantitative Summary for ${spec.label} Unknown Sample X</label>
+              <textarea id="inpS6Conc" class="lab-textarea" placeholder="Report your measured absorbance, experimental ε, and final Unknown X concentration...">${escapeHtml(labData.s6Conclusion)}</textarea>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button id="btnBackStage" class="btn btn-muted">← Back</button>
+              <button id="btnCompleteLab" class="btn btn-emerald" style="flex:1;padding:0.58rem;" ${canFinish() ? '' : 'disabled'}>
+                🎓 Complete Lab &amp; Export Single-Page PDF
+              </button>
+            </div>
+          </div>
+        `;
+        const syncStage5Btn = () => {
+          const btn = document.getElementById('btnCompleteLab');
+          if (btn) btn.disabled = !canFinish();
+        };
+        document.getElementById('inpS6Lim').oninput = e => { labData.s6Limitation = e.target.value; syncStage5Btn(); };
+        document.getElementById('inpS6Conc').oninput = e => { labData.s6Conclusion = e.target.value; syncStage5Btn(); };
+        document.getElementById('btnBackStage').onclick = () => { labData.currentStage = 4; renderLabGuide(); };
+        document.getElementById('btnCompleteLab').onclick = () => {
+          labData.completedStages.add(5);
+          renderStepPills();
+          openPdfReportModal();
+        };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    /* ============================================================================
+       7. SINGLE-PAGE PDF COMPLETION REPORT GENERATOR
+       ============================================================================ */
+    function buildSinglePageReportHtml() {
+      const spec = getActiveUnknownSpec();
+      const chainText = state.nodes.length > 0
+        ? state.nodes.map(n => COMPONENT_MAP[n.type]?.name || n.type).join(' → ')
+        : 'No components placed';
+
+      const calRows = labData.calTable.map(r => `
+        <tr>
+          <td>${r.conc.toFixed(2)} mM</td>
+          <td>${r.abs ? `${parseFloat(r.abs).toFixed(3)} AU` : '—'}</td>
+        </tr>
+      `).join('');
+
+      const plotPreview = state.lastPlotSvg
+        ? `<div style="width:100%;height:130px;border:1px solid #cbd5e1;border-radius:4px;overflow:hidden;">${state.lastPlotSvg}</div>`
+        : `<div style="height:130px;display:flex;align-items:center;justify-content:center;border:1px dashed #9ca3af;font-size:8pt;color:#6b7280;">No live spectrum captured</div>`;
+
+      const statusBadge = labData.completedStages.size === 6
+        ? '<span style="background:#d1fae5;color:#064e3b;border:1px solid #065f46;padding:2px 6px;border-radius:4px;font-weight:800;">COMPLETED (6/6 STAGES)</span>'
+        : `<span style="background:#fef3c7;color:#92400e;border:1px solid #92400e;padding:2px 6px;border-radius:4px;font-weight:800;">IN PROGRESS (${labData.completedStages.size}/6 STAGES)</span>`;
+
+      const formatResponseText = val => {
+        const trimmed = String(val || '').trim();
+        return trimmed ? escapeHtml(trimmed) : '&nbsp;';
+      };
+
+      const driftCombinedText = [
+        labData.s4SlitObs ? `Slit Bandpass (0.5–12 nm): ${labData.s4SlitObs.trim()}` : '',
+        labData.s4DriftBlankObs ? `Lamp Drift & Blanking: ${labData.s4DriftBlankObs.trim()}` : ''
+      ].filter(Boolean).join('\n');
+
+      const finalEvalText = [
+        labData.s6Limitation ? `Architecture Limitation: ${labData.s6Limitation.trim()}` : '',
+        labData.s6Conclusion ? `Quantitative Conclusion: ${labData.s6Conclusion.trim()}` : ''
+      ].filter(Boolean).join('\n');
+
+      return `
+        <div class="letter-report-page" style="background:#ffffff;border:2px solid #111827;border-radius:8px;padding:11px 13px;color:#111827;min-height:10.05in;display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+          <!-- HEADER & METADATA -->
+          <div style="flex-shrink:0;">
+            <div class="pdf-header" style="border-bottom:2.5px solid #111827;padding-bottom:5px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:flex-end;">
+              <div>
+                <div style="font-size:12pt;font-weight:900;letter-spacing:-0.01em;">CHE320 Instrumental Analysis — Laboratory Completion Record</div>
+                <div style="font-size:8pt;color:#374151;margin-top:1px;">Module 1: UV-Vis Spectrophotometer Trade-Off Design &amp; Quantitative Beer-Lambert Assay</div>
+              </div>
+              <div style="text-align:right;font-size:7.6pt;">
+                <div>${statusBadge}</div>
+                <div style="margin-top:2px;color:#4b5563;">${new Date().toLocaleDateString()} &bull; US Letter Portrait</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.05fr 0.65fr 1.3fr;gap:6px;margin-bottom:6px;font-size:8pt;">
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:4px 7px;"><strong>Student Name:</strong> ${escapeHtml(labData.studentName || '______________________')}</div>
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:4px 7px;"><strong>Section:</strong> ${escapeHtml(labData.labSection || 'CHE320')}</div>
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:4px 7px;"><strong>Instrument Build:</strong> ${escapeHtml(state.lastSimResult?.title || 'Custom UV-Vis')}</div>
+            </div>
+
+            <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:4px 8px;margin-bottom:6px;">
+              <div class="pdf-box-title" style="font-size:7.6pt;font-weight:800;text-transform:uppercase;color:#1e1b4b;border-bottom:1px solid #cbd5e1;padding-bottom:2px;margin-bottom:3px;">1. Assembled Optical &amp; Electronic Signal Train</div>
+              <div style="font-size:7.6pt;font-family:monospace;line-height:1.28;">${escapeHtml(chainText)}</div>
+            </div>
+
+            <!-- QUANTITATIVE DATA & SPECTRUM ROW -->
+            <div class="pdf-grid-2" style="display:grid;grid-template-columns:1.12fr 0.88fr;gap:8px;">
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:5px 8px;">
+                <div class="pdf-box-title" style="font-size:7.6pt;font-weight:800;text-transform:uppercase;color:#1e1b4b;border-bottom:1px solid #cbd5e1;padding-bottom:2px;margin-bottom:4px;">2. ${spec.label} Beer-Lambert Assay (&lambda; = ${spec.nm} nm, b = 1.00 cm)</div>
+                <table class="pdf-table" style="width:100%;border-collapse:collapse;font-size:7.6pt;margin-bottom:4px;">
+                  <thead><tr><th style="border:1px solid #111827;padding:2px 5px;background:#f3f4f6;">Standard Concentration</th><th style="border:1px solid #111827;padding:2px 5px;background:#f3f4f6;">Measured Absorbance</th></tr></thead>
+                  <tbody>
+                    ${calRows}
+                    <tr style="background:#fef3c7;font-weight:700;">
+                      <td style="border:1px solid #111827;padding:2px 5px;">Unknown Sample X</td>
+                      <td style="border:1px solid #111827;padding:2px 5px;">${labData.unknownAbs ? `${parseFloat(labData.unknownAbs).toFixed(3)} AU` : '________ AU'}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style="font-size:7.6pt;line-height:1.35;">
+                  <strong>Calculated Unknown X Conc.:</strong> ${labData.unknownCalcConc ? `${parseFloat(labData.unknownCalcConc).toFixed(2)} mM` : '________ mM'} &nbsp;|&nbsp;
+                  <strong>Exp. &epsilon;:</strong> ${escapeHtml(labData.molarAbsorptivity || '________ mM⁻¹·cm⁻¹')}
+                </div>
+              </div>
+
+              <div class="pdf-box" style="border:1.5px solid #111827;border-radius:5px;padding:5px 8px;">
+                <div class="pdf-box-title" style="font-size:7.6pt;font-weight:800;text-transform:uppercase;color:#1e1b4b;border-bottom:1px solid #cbd5e1;padding-bottom:2px;margin-bottom:4px;">3. Recorded UV-Vis Spectrum (200–750 nm)</div>
+                ${plotPreview}
+              </div>
+            </div>
+          </div>
+
+          <!-- EXPANDING STUDENT RESPONSE BOXES FILLING REMAINING US LETTER HEIGHT -->
+          <div class="pdf-responses-stack" style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+            <div class="pdf-response-card" style="flex:1 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                4A. Radiation Source Selection &amp; Electronic Transition Rationale
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:48px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText(labData.s1SourceRationale)}</div>
+            </div>
+
+            <div class="pdf-response-card" style="flex:1 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                4B. Dispersion Element &amp; Single- vs. Double-Beam Geometry Rationale
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:48px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText(labData.s2OpticsRationale)}</div>
+            </div>
+
+            <div class="pdf-response-card" style="flex:1 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                4C. Photon Detector Selection &amp; Sensitivity / Noise Trade-Off Rationale
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:48px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText(labData.s3DetectorRationale)}</div>
+            </div>
+
+            <div class="pdf-response-card" style="flex:1.15 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                4D. Live Experimental Trade-Off Observations (Slit Width Bandpass &amp; Lamp Drift / Blanking)
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:58px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText(driftCombinedText)}</div>
+            </div>
+
+            <div class="pdf-response-card" style="flex:1.15 1 0;border:1.5px solid #111827;border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;">
+              <div class="pdf-response-prompt" style="font-size:7.6pt;font-weight:800;color:#1e1b4b;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;">
+                4E. Instrument Architecture Limitation Critique &amp; Final Quantitative Conclusion
+              </div>
+              <div class="pdf-response-body" style="flex:1 1 auto;min-height:58px;font-size:7.9pt;line-height:1.4;white-space:pre-wrap;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 15px, #e5e7eb 15px, #e5e7eb 16px);">${formatResponseText(finalEvalText)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPdfReportModal() {
+      const html = buildSinglePageReportHtml();
+      document.getElementById('pdfModalPreviewBody').innerHTML = html;
+      document.getElementById('printReportSheet').innerHTML = html;
+      el.pdfPreviewModal.classList.remove('hidden');
+    }
+
+    function buildStandalonePrintableDocument(reportInnerHtml) {
+      const safeStudent = escapeHtml(labData.studentName.trim() || 'Student');
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CHE320 UV-Vis Lab Report - ${safeStudent}</title>
+  <style>
+    @page { size: letter portrait; margin: 0.42in; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      font-size: 9pt;
+    }
+    .print-toolbar {
+      max-width: 7.7in;
+      margin: 0 auto 12px auto;
+      padding: 10px 14px;
+      background: #1e1b4b;
+      color: #ffffff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .print-btn {
+      background: #34d399;
+      color: #064e3b;
+      border: 2px solid #111827;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .sheet-wrap {
+      width: 7.66in;
+      margin: 0 auto;
+    }
+    .letter-report-page {
+      width: 100%;
+      min-height: 10.1in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; margin: 0; }
+      .no-print { display: none !important; }
+      .sheet-wrap { width: 100%; max-width: 100%; margin: 0; }
+      .letter-report-page {
+        min-height: 10.1in !important;
+        max-height: 10.14in !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar no-print">
+    <div>
+      <strong>CHE320 Lab Completion Report</strong> — Use your browser's Print dialog and select <em>"Save as PDF"</em>.
+    </div>
+    <button class="print-btn" onclick="window.focus(); window.print();">🖨️ Print / Save as PDF</button>
+  </div>
+  <div class="sheet-wrap">
+    ${reportInnerHtml}
+  </div>
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        try { window.focus(); window.print(); } catch (e) {}
+      }, 250);
+    });
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function downloadStandaloneReportFile() {
+      const reportInnerHtml = buildSinglePageReportHtml();
+      const fullDoc = buildStandalonePrintableDocument(reportInnerHtml);
+      const cleanName = (labData.studentName.trim() || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CHE320_UVVis_Lab_Report_${cleanName}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function launchPrintablePdfWindow() {
+      const reportInnerHtml = buildSinglePageReportHtml();
+      document.getElementById('printReportSheet').innerHTML = reportInnerHtml;
+      const fullDoc = buildStandalonePrintableDocument(reportInnerHtml);
+
+      // Open a top-level print window so sandboxed iframe print restrictions do not suppress the dialog
+      let printWin = null;
+      try {
+        printWin = window.open('', '_blank', 'width=920,height=1050');
+      } catch (e) {
+        printWin = null;
+      }
+
+      if (printWin && !printWin.closed) {
+        printWin.document.open();
+        printWin.document.write(fullDoc);
+        printWin.document.close();
+      } else {
+        // Fallback if popups are blocked: try direct window.print() and also download the standalone report
+        try { window.print(); } catch (e) {}
+        downloadStandaloneReportFile();
+      }
+    }
+
+    /* ============================================================================
+       8. DIAGNOSTICS, INSPECTOR, PAN/ZOOM & EVENT LISTENERS
+       ============================================================================ */
+    function showDiagnostic(level, title, body) {
+      el.diagnosticBanner.classList.remove('hidden');
+      el.diagTitle.textContent = title;
+      el.diagBody.textContent = body;
+      el.diagBadge.textContent = level === 'error' ? 'FAULT' : level === 'warning' ? 'ALERT' : 'INFO';
+      el.diagBadge.style.background = level === 'error' ? '#ffe4e6' : level === 'warning' ? '#fef3c7' : '#e0e7ff';
+      el.diagBadge.style.color = level === 'error' ? '#881337' : level === 'warning' ? '#92400e' : '#3730a3';
+    }
+    function hideDiagnostic() { el.diagnosticBanner.classList.add('hidden'); }
+
+    function setPowerState(on) {
+      state.isPoweredOn = on;
+      el.btnPowerToggle.classList.toggle('is-on', on);
+      el.powerLabel.textContent = on ? 'POWER: ON' : 'POWER: OFF';
+      syncGratingMotorTimer();
+      if (on) {
+        runSimulation();
+        if (state.lastSimResult && state.lastSimResult.valid) switchRightTab('sim');
+      } else {
+        el.simOfflineNotice.classList.remove('hidden');
+        el.simActiveContent.classList.add('hidden');
+        state.energizedNodes.clear();
+        state.energizedWires.clear();
+        state.faultNodes.clear();
+        hideDiagnostic();
+        renderAll();
+        renderLabGuide();
+      }
+    }
+
+    function fitToScreen() {
+      if (state.nodes.length === 0) { state.zoom = 1; state.panX = 0; state.panY = 0; applyTransform(); return; }
+      const vp = el.canvasViewport.getBoundingClientRect();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      state.nodes.forEach(n => { minX = Math.min(minX, n.x); minY = Math.min(minY, n.y); maxX = Math.max(maxX, n.x + 170); maxY = Math.max(maxY, n.y + 120); });
+      const bw = Math.max(220, maxX - minX + 80), bh = Math.max(180, maxY - minY + 80);
+      state.zoom = Math.max(0.42, Math.min(1.15, Math.min(vp.width / bw, vp.height / bh)));
+      state.panX = Math.round((vp.width - bw * state.zoom) / 2 - (minX - 40) * state.zoom);
+      state.panY = Math.round((vp.height - bh * state.zoom) / 2 - (minY - 40) * state.zoom);
+      applyTransform();
+    }
+
+    function openInspector(compId, allowAdd = true) {
+      const comp = COMPONENT_MAP[compId];
+      if (!comp) return;
+      document.getElementById('inspCategory').textContent = `${comp.category} • ${comp.badge}`;
+      document.getElementById('inspTitle').textContent = comp.name;
+      document.getElementById('inspSvgBox').innerHTML = getComponentSvg(comp);
+      document.getElementById('inspDesc').textContent = comp.desc;
+      document.getElementById('inspInputs').innerHTML = comp.inputs.length === 0 ? '<span style="color:#6b7280;">None (Source)</span>' : comp.inputs.map(p => { const sig = SIGNAL_TYPES[p.signal]; return `<div style="display:flex;align-items:center;gap:6px;">${renderPortGlyph(sig.cat, sig.color, 14, sig.splitColor || null)}<span><b>${p.label}</b></span></div>`; }).join('');
+      document.getElementById('inspOutputs').innerHTML = comp.outputs.length === 0 ? '<span style="color:#6b7280;">None (Readout)</span>' : comp.outputs.map(p => { const sig = SIGNAL_TYPES[p.signal]; return `<div style="display:flex;align-items:center;gap:6px;">${renderPortGlyph(sig.cat, sig.color, 14, sig.splitColor || null)}<span><b>${p.label}</b></span></div>`; }).join('');
+      const actBtn = document.getElementById('btnInspAction');
+      actBtn.classList.toggle('hidden', !allowAdd);
+      actBtn.onclick = () => { placeComponentSmart(compId); el.inspectorModal.classList.add('hidden'); if (window.innerWidth < 860) el.paletteSidebar.classList.add('hidden'); };
+      el.inspectorModal.classList.remove('hidden');
+    }
+
+    function openPortLegend() {
+      const emRuleBanner = `
+        <div style="background:#fef3c7;border:1.5px solid #111827;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.74rem;line-height:1.45;">
+          <div style="font-weight:800;color:#92400e;margin-bottom:4px;">Universal EM Radiation Square Encoding Rule:</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+            ${renderPortGlyph('EM', '#7C3AED', 16, '#FACC15')}
+            <span><strong>Universal Broadband Continuum Square (Violet/Gold Split)</strong> — Same universal color across all EM bands (UV, Visible, IR, Radio, Microwave, X-ray, &gamma;-ray) whenever emission is polychromatic/continuum.</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${renderPortGlyph('EM', '#0284C7', 16, null)}
+            <span><strong>Solid Single-Color Square = Monochromatic / Discrete Line</strong> (selected &lambda;<sub>0</sub>, laser line, or HCL atomic line)</span>
+          </div>
+        </div>
+      `;
+      const shapesHtml = Object.entries(PORT_SHAPES).map(([cat, info]) => `<div style="display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb;">${renderPortGlyph(cat, cat === 'EM' ? '#7C3AED' : '#334155', 18, cat === 'EM' ? '#FACC15' : null)}<span style="font-weight:700;">${info.label}</span></div>`).join('');
+      const sigsHtml = Object.values(SIGNAL_TYPES).map(s => `<div style="display:flex;align-items:center;gap:7px;font-size:0.72rem;">${renderPortGlyph(s.cat, s.color, 15, s.splitColor || null)}<span>${s.name}</span></div>`).join('');
+      document.getElementById('portLegendContent').innerHTML = `${emRuleBanner}<div><div style="font-weight:800;text-transform:uppercase;font-size:0.68rem;color:#4b5563;margin-bottom:6px;">1. Port Geometric Shapes</div><div style="display:grid;grid-template-columns:1fr;gap:5px;">${shapesHtml}</div></div><div><div style="font-weight:800;text-transform:uppercase;font-size:0.68rem;color:#4b5563;margin-bottom:6px;">2. Signal Color Codes</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${sigsHtml}</div></div>`;
+      el.portLegendModal.classList.remove('hidden');
+    }
+
+    function initCanvasPanZoom() {
+      let panning = false, startX = 0, startY = 0, origPanX = 0, origPanY = 0;
+      el.canvasViewport.addEventListener('pointerdown', e => {
+        if (e.target.closest('.sketch-node') || e.target.closest('.port-hit') || e.target.closest('.zoom-controls') || e.target.closest('.diagnostic-banner')) return;
+        panning = true; startX = e.clientX; startY = e.clientY; origPanX = state.panX; origPanY = state.panY;
+        el.canvasViewport.setPointerCapture(e.pointerId);
+      });
+      el.canvasViewport.addEventListener('pointermove', e => { if (!panning) return; state.panX = Math.round(origPanX + (e.clientX - startX)); state.panY = Math.round(origPanY + (e.clientY - startY)); applyTransform(); });
+      const endPan = () => { panning = false; };
+      el.canvasViewport.addEventListener('pointerup', endPan);
+      el.canvasViewport.addEventListener('pointercancel', endPan);
+      el.canvasViewport.addEventListener('wheel', e => { e.preventDefault(); state.zoom = Math.max(0.35, Math.min(1.6, +(state.zoom * (e.deltaY < 0 ? 1.08 : 0.92)).toFixed(2))); applyTransform(); }, { passive: false });
+      el.canvasViewport.addEventListener('dragover', e => e.preventDefault());
+      el.canvasViewport.addEventListener('drop', e => {
+        e.preventDefault();
+        const compId = e.dataTransfer.getData('text/plain');
+        if (!compId || !COMPONENT_MAP[compId]) return;
+        const pt = screenToWorld(e.clientX, e.clientY);
+        addNode(compId, Math.max(20, pt.x - 79), Math.max(20, pt.y - 48));
+      });
+    }
+
+    function initEventListeners() {
+      const STORAGE_KEY = 'che320_uvvis_autosave_v1';
+
+      function serializeLabSession() {
+        return {
+          module: 'CHE320_UV_VIS_LAB_1',
+          version: 1,
+          savedAt: new Date().toISOString(),
+          labData: {
+            studentName: labData.studentName,
+            labSection: labData.labSection,
+            currentStage: labData.currentStage,
+            completedStages: Array.from(labData.completedStages),
+            chosenSource: labData.chosenSource,
+            s1SourceRationale: labData.s1SourceRationale,
+            chosenOptics: labData.chosenOptics,
+            s2OpticsRationale: labData.s2OpticsRationale,
+            chosenDetector: labData.chosenDetector,
+            s3DetectorRationale: labData.s3DetectorRationale,
+            s4SlitObs: labData.s4SlitObs,
+            s4DriftBlankObs: labData.s4DriftBlankObs,
+            calTable: labData.calTable.map(r => ({ conc: r.conc, abs: r.abs })),
+            unknownAbs: labData.unknownAbs,
+            unknownCalcConc: labData.unknownCalcConc,
+            molarAbsorptivity: labData.molarAbsorptivity,
+            s6Limitation: labData.s6Limitation,
+            s6Conclusion: labData.s6Conclusion
+          },
+          workbench: {
+            nodes: state.nodes.map(n => ({ uid: n.uid, type: n.type, x: n.x, y: n.y })),
+            wires: state.wires.map(w => ({ fromNode: w.fromNode, fromPort: w.fromPort, toNode: w.toNode, toPort: w.toPort })),
+            zoom: state.zoom,
+            panX: state.panX,
+            panY: state.panY,
+            isPoweredOn: state.isPoweredOn
+          },
+          simParams: {
+            uvSample: simParams.uvSample,
+            uvConc: simParams.uvConc,
+            uvSlit: simParams.uvSlit,
+            uvProbeNm: simParams.uvProbeNm,
+            lampDriftPct: simParams.lampDriftPct,
+            blankOffsetBaseline: simParams.blankOffsetBaseline
+          }
+        };
+      }
+
+      function persistAutoSave() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeLabSession()));
+        } catch (e) {}
+      }
+
+      function applyLoadedSession(payload, announce = true) {
+        if (!payload || !payload.labData || !payload.workbench) {
+          throw new Error('Invalid CHE320 UV-Vis lab save file format.');
+        }
+        const ld = payload.labData;
+        labData.studentName = String(ld.studentName || '');
+        labData.labSection = String(ld.labSection || 'CHE320-01');
+        labData.currentStage = Number.isInteger(ld.currentStage) ? Math.max(0, Math.min(5, ld.currentStage)) : 0;
+        labData.completedStages = new Set(Array.isArray(ld.completedStages) ? ld.completedStages : []);
+        labData.chosenSource = ld.chosenSource || 'uv_d2';
+        labData.s1SourceRationale = String(ld.s1SourceRationale || '');
+        labData.chosenOptics = ld.chosenOptics || 'double_mono';
+        labData.s2OpticsRationale = String(ld.s2OpticsRationale || '');
+        labData.chosenDetector = ld.chosenDetector || 'pmt';
+        labData.s3DetectorRationale = String(ld.s3DetectorRationale || '');
+        labData.s4SlitObs = String(ld.s4SlitObs || '');
+        labData.s4DriftBlankObs = String(ld.s4DriftBlankObs || '');
+        if (Array.isArray(ld.calTable) && ld.calTable.length === 4) {
+          labData.calTable = ld.calTable.map((r, idx) => ({
+            conc: typeof r.conc === 'number' ? r.conc : [0.10, 0.25, 0.50, 0.75][idx],
+            abs: r.abs !== undefined && r.abs !== null ? String(r.abs) : ''
+          }));
+        }
+        labData.unknownAbs = ld.unknownAbs !== undefined && ld.unknownAbs !== null ? String(ld.unknownAbs) : '';
+        labData.unknownCalcConc = ld.unknownCalcConc !== undefined && ld.unknownCalcConc !== null ? String(ld.unknownCalcConc) : '';
+        labData.molarAbsorptivity = String(ld.molarAbsorptivity || '');
+        labData.s6Limitation = String(ld.s6Limitation || '');
+        labData.s6Conclusion = String(ld.s6Conclusion || '');
+
+        const wb = payload.workbench;
+        state.nodes = Array.isArray(wb.nodes)
+          ? wb.nodes.filter(n => COMPONENT_MAP[n.type]).map(n => ({ uid: String(n.uid), type: n.type, x: Number(n.x) || 60, y: Number(n.y) || 80 }))
+          : [];
+        const validUids = new Set(state.nodes.map(n => n.uid));
+        state.wires = Array.isArray(wb.wires)
+          ? wb.wires.filter(w => validUids.has(w.fromNode) && validUids.has(w.toNode))
+          : [];
+        state.zoom = typeof wb.zoom === 'number' ? wb.zoom : 1;
+        state.panX = typeof wb.panX === 'number' ? wb.panX : 0;
+        state.panY = typeof wb.panY === 'number' ? wb.panY : 0;
+
+        if (payload.simParams) {
+          const sp = payload.simParams;
+          if (sp.uvSample) simParams.uvSample = sp.uvSample;
+          if (typeof sp.uvConc === 'number') simParams.uvConc = sp.uvConc;
+          if (typeof sp.uvSlit === 'number') simParams.uvSlit = sp.uvSlit;
+          if (typeof sp.uvProbeNm === 'number') simParams.uvProbeNm = sp.uvProbeNm;
+          if (typeof sp.lampDriftPct === 'number') simParams.lampDriftPct = sp.lampDriftPct;
+          if (typeof sp.blankOffsetBaseline === 'number') simParams.blankOffsetBaseline = sp.blankOffsetBaseline;
+        }
+
+        cancelPendingWire();
+        applyTransform();
+        setPowerState(Boolean(wb.isPoweredOn));
+        renderAll();
+        renderLabGuide();
+        persistAutoSave();
+
+        if (announce) {
+          const who = labData.studentName.trim() || 'Student';
+          showDiagnostic('info', 'Progress Restored', `Loaded saved progress for ${who} (${labData.completedStages.size}/6 stages complete, ${state.nodes.length} workbench blocks).`);
+        }
+      }
+
+      function exportProgressJsonFile() {
+        persistAutoSave();
+        const dataObj = serializeLabSession();
+        const jsonStr = JSON.stringify(dataObj, null, 2);
+        const cleanName = (labData.studentName.trim() || 'Student').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `CHE320_UVVis_Progress_${cleanName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showDiagnostic('info', 'Progress Saved (.json)', `Downloaded "${a.download}". Use "📂 Load Progress" anytime to resume your workbench and written responses.`);
+      }
+
+      const fileInputEl = document.getElementById('fileLoadProgress');
+      fileInputEl.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            applyLoadedSession(parsed, true);
+          } catch (err) {
+            showDiagnostic('error', 'Could Not Load Save File', err.message || 'Please select a valid CHE320 UV-Vis .json progress file.');
+          } finally {
+            fileInputEl.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnSaveProgress').addEventListener('click', exportProgressJsonFile);
+      document.getElementById('btnLoadProgress').addEventListener('click', () => fileInputEl.click());
+      document.getElementById('btnMobSaveLoad').addEventListener('click', () => {
+        exportProgressJsonFile();
+        fileInputEl.click();
+      });
+
+      // Auto-save periodically & on input/clicks so accidental tab refreshes retain progress
+      document.addEventListener('input', persistAutoSave);
+      document.addEventListener('click', persistAutoSave);
+
+      // Restore any existing browser auto-save silently on startup
+      try {
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          const parsedCache = JSON.parse(cached);
+          if (parsedCache && parsedCache.labData && (parsedCache.labData.studentName || (parsedCache.workbench?.nodes?.length > 0))) {
+            applyLoadedSession(parsedCache, false);
+          }
+        }
+      } catch (e) {}
+
+      document.getElementById('btnTogglePalette').addEventListener('click', () => el.paletteSidebar.classList.toggle('hidden'));
+      document.getElementById('btnClosePalette').addEventListener('click', () => el.paletteSidebar.classList.add('hidden'));
+      el.paletteSearch.addEventListener('input', e => { state.searchQuery = e.target.value; renderPaletteList(); });
+
+      document.getElementById('btnPowerToggle').addEventListener('click', () => setPowerState(!state.isPoweredOn));
+      document.getElementById('btnClearCanvas').addEventListener('click', () => {
+        state.nodes = []; state.wires = []; state.selectedNodeUid = null;
+        simParams.blankOffsetBaseline = 0;
+        cancelPendingWire(); setPowerState(false); renderAll(); renderLabGuide();
+      });
+
+      document.getElementById('btnTidyCanvas').addEventListener('click', autoTidyLayout);
+      document.getElementById('btnTidyDesktop').addEventListener('click', autoTidyLayout);
+      document.getElementById('btnOpenLabGuide').addEventListener('click', () => { el.labDrawer.classList.remove('hidden'); switchRightTab('guide'); });
+      document.getElementById('btnOpenPdfReport').addEventListener('click', openPdfReportModal);
+      document.getElementById('btnClosePdfModal').addEventListener('click', () => el.pdfPreviewModal.classList.add('hidden'));
+      document.getElementById('btnClosePdfFooter').addEventListener('click', () => el.pdfPreviewModal.classList.add('hidden'));
+      document.getElementById('btnDownloadReportHtml').addEventListener('click', downloadStandaloneReportFile);
+      document.getElementById('btnTriggerPrintPdf').addEventListener('click', launchPrintablePdfWindow);
+
+      el.tabGuide.addEventListener('click', () => switchRightTab('guide'));
+      el.tabSimulator.addEventListener('click', () => switchRightTab('sim'));
+
+      document.getElementById('btnPortLegend').addEventListener('click', openPortLegend);
+      document.getElementById('btnCloseLegend').addEventListener('click', () => el.portLegendModal.classList.add('hidden'));
+      document.getElementById('btnCloseInspector').addEventListener('click', () => el.inspectorModal.classList.add('hidden'));
+      document.getElementById('btnCancelWire').addEventListener('click', cancelPendingWire);
+      document.getElementById('btnCloseDiagnostic').addEventListener('click', hideDiagnostic);
+
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      btnFullscreen.addEventListener('click', async () => {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (isFs) { try { if (document.exitFullscreen) await document.exitFullscreen(); } catch (e) {} return; }
+        try { if (document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen(); return; } } catch (e) {}
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        window.open(URL.createObjectURL(blob), '_blank');
+      });
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => { state.zoom = Math.min(1.6, +(state.zoom + 0.12).toFixed(2)); applyTransform(); });
+      document.getElementById('btnZoomOut').addEventListener('click', () => { state.zoom = Math.max(0.35, +(state.zoom - 0.12).toFixed(2)); applyTransform(); });
+      document.getElementById('btnZoomReset').addEventListener('click', () => { state.zoom = 1; state.panX = 0; state.panY = 0; applyTransform(); });
+      document.getElementById('btnFitScreen').addEventListener('click', fitToScreen);
+
+      document.getElementById('btnMobLibrary').addEventListener('click', () => el.paletteSidebar.classList.remove('hidden'));
+      document.getElementById('btnMobGuide').addEventListener('click', () => { el.labDrawer.classList.remove('hidden'); switchRightTab('guide'); });
+      document.getElementById('btnMobSim').addEventListener('click', () => { el.labDrawer.classList.remove('hidden'); switchRightTab('sim'); });
+      document.getElementById('btnMobPdf').addEventListener('click', openPdfReportModal);
+
+      [el.inspectorModal, el.portLegendModal, el.pdfPreviewModal].forEach(b => {
+        if (b) b.addEventListener('click', e => { if (e.target === b) b.classList.add('hidden'); });
+      });
+    }
+
+    function bootstrap() {
+      if (window.innerWidth < 860) el.paletteSidebar.classList.add('hidden');
+      renderPaletteCategories();
+      renderPaletteList();
+      initCanvasPanZoom();
+      initEventListeners();
+      applyTransform();
+      renderAll();
+      renderLabGuide();
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
